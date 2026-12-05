@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep the build logs under docs/build/ tracked (the Python "build/" pattern above would ignore new files there)
+!docs/build/
