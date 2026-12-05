@@ -25,5 +25,5 @@ A normal overwrite can't reach an SSD's hidden spare flash, and a hard drive wit
 
 - [x] Checkpoint signed (Day 16)
 - [x] All three drives cleared or confirmed unreadable by the controller (Days 16-17)
-- [ ] Drives removed from SRV1
+- [x] Drives removed from SRV1: both HDDs on Day 18, the 100 GB SSD on Day 19; all three bagged and held securely for certified destruction
 - [ ] Certified destruction completed; certificate filed privately
