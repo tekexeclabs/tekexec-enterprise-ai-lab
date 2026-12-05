@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted (amended Day 12) |
-| Date | 2026-11-08 (Day 11, Session 3); amended 2026-11-09 (Day 12) |
+| Status | Accepted (amended Day 12 and Sat Dec 5, 2026: svc1 deferred) |
+| Date | 2026-11-08 (Day 11, Session 3); amended 2026-11-09 (Day 12) and 2026-12-05 |
 | Deciders | Infra, Software |
 | Scope | TEK EXEC lab VLANs 10 (MGMT), 20 (PLATFORM), 30 (APPS) |
 
@@ -37,6 +37,7 @@ We also want the lab to resemble real enterprise architecture, so the hands-on w
   - It serves VLAN 20 directly.
   - FW1 relays DHCP requests from VLAN 30 to it.
   - Infrastructure and servers keep static addresses. Only the pool range is dynamic.
+- *(Amended Sat Dec 5, 2026: svc1 is **Deferred**. It is not in the signed plan v4; see Amendments.)*
 
 **Address ranges (each /24)**
 
@@ -56,8 +57,8 @@ Existing addresses already fit (SW1 .2, FW1 MGT .3, pi1 .10, laptop .200). Plann
 | --- | --- | --- |
 | 10.20.10.20 | SRV1 iDRAC | Infrastructure |
 | 10.20.10.21 | SRV1 Proxmox host management | Infrastructure |
-| 10.20.20.10 | svc1 (DNS/DHCP service VM) | Infrastructure |
-| 10.20.20.50 | mon1 (monitoring VM; moved from 10.20.20.10 in IP plan v1) | Servers/VMs |
+| 10.20.20.10 | svc1 (DNS/DHCP service VM; deferred Sat Dec 5, 2026) | Infrastructure |
+| 10.20.20.50 | mon1 (sensor + syslog receiver VM; moved from 10.20.20.10 in IP plan v1) | Servers/VMs |
 
 **Why**
 
@@ -93,9 +94,9 @@ A central DHCP/DNS server with relay is the common enterprise pattern. It keeps 
 | fw1.lab.internal | 10.20.10.3 (MGT) | In use |
 | pi1.lab.internal | 10.20.10.10 | In use |
 | srv1-idrac.lab.internal | 10.20.10.20 | In use (Day 12) |
-| srv1.lab.internal | 10.20.10.21 | Planned (Proxmox install) |
-| svc1.lab.internal | 10.20.20.10 | Planned (after Proxmox) |
-| mon1.lab.internal | 10.20.20.50 | Planned (Phase 2) |
+| srv1.lab.internal | 10.20.10.21 | In use (Day 21) |
+| svc1.lab.internal | 10.20.20.10 | Deferred (Sat Dec 5, 2026) |
+| mon1.lab.internal | 10.20.20.50 | Planned (milestone M1) |
 
 **Why**
 
@@ -173,6 +174,7 @@ Must check on device that FW1 does not forward IPv6 and that pi1 holds only link
 | Date | Change |
 | --- | --- |
 | 2026-11-09 (Day 12) | Assigned concrete addresses to the planned hosts (SRV1 iDRAC .20 and Proxmox host .21 on VLAN 10; svc1 10.20.20.10; mon1 10.20.20.50) so the IP plan and this ADR agree. Moved the monitoring VM from 10.20.20.10 (IP plan v1) to 10.20.20.50, because .10 is in the infrastructure range. Made the IP plan the single source of truth for individual addresses. No decision changed. |
+| 2026-12-05 (Sat Dec 5, 2026) | **svc1 Deferred:** it is not in the signed plan v4 (Day 20). Its address (10.20.20.10) stays reserved; VLANs 20 and 30 get no DHCP pool or relay until svc1 is revisited; pi1 and the admin laptop continue to use hosts files for lab names. Status updates: srv1 (10.20.10.21) in use since Day 21; mon1 (10.20.20.50) is now the sensor and syslog receiver VM, milestone M1. "Project 2" in this ADR now means the lab's flagship product, an AI operations and security analyst for lean IT teams and MSPs; its lab sensor connects outbound-only to a cloud console, so the guiding constraint (the lab is never reachable from the internet) still holds. Decisions 3 and 4 unchanged. |
 
 ## Related
 
