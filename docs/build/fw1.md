@@ -2,14 +2,14 @@
 
 Role: firewall and router between lab zones; the lab's only path to the outside
 First power-on: Day 6 (Fri Oct 30, 2026)
-Status (Day 17): running under supervision; lab zones built Day 8, trunk to SW1 Day 9, outside connection and first logged rules Day 10
+Status (Day 23): running under supervision; lab zones built Day 8, trunk to SW1 Day 9, outside connection and first logged rules Day 10, srv1 updates rule Day 22
 
 ## Current configuration
 
 - Zones and VLAN subinterfaces: [lab cabling](../network/lab-cabling.md) and [IP plan](../network/ip-plan.md)
 - Outside interface: [FW1 outside interface](../network/fw1-outside.md)
 - Security rules and NAT: [FW1 security policy](../network/fw1-policy.md)
-- Known-good configuration snapshot: `day10-after.xml`
+- Known-good configuration snapshot: `day22-after.xml` (saved Day 23; replaces `day10-after.xml`)
 
 ## As found
 
@@ -30,6 +30,8 @@ Runs on a third-party 12 V DC, 3 A, center-positive adapter with a threaded lock
 
 Console: RJ-45 CONSOLE port, 9600 baud, 8N1, no flow control. Boot to a usable login takes about 25 minutes (wait for STAT green).
 Default admin password changed and committed. Shut down with `request shutdown system`, then remove power.
+
+SSH from Windows: PAN-OS 9.1 offers only `ssh-rsa` host keys, which current Windows OpenSSH refuses by default. Allow it for FW1 only, per connection: `ssh -o HostKeyAlgorithms=+ssh-rsa <admin-user>@10.20.10.3`.
 
 ## Lessons
 
