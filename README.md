@@ -4,7 +4,7 @@ A two-person build that turns retired enterprise hardware (Palo Alto PA-220, Cis
 
 ## Current Status
 
-**Day 17: the previous owner's drives are sanitized and two enterprise SSDs have arrived. Next: swap the drives, prepare the storage controller and install Proxmox VE.**
+**Day 23: Proxmox VE 9.3 runs on a mirrored pair of enterprise SSDs with Secure Boot, patched through a narrow firewall rule, with drive firmware current. Next: harden the Proxmox host, trunk its network port and build the first VM (mon1).**
 
 - Day 1: every device identified from its labels and checked against manufacturer support dates.
 - Day 2: fixed a server memory fault by reseating one DIMM.
@@ -23,8 +23,16 @@ A two-person build that turns retired enterprise hardware (Palo Alto PA-220, Cis
 - Day 15: reinstalled Dell's missing diagnostics, passed a 52-minute thorough memory test across 128 GB, and decided the storage design ([ADR 0002](docs/decisions/0002-srv1-storage-and-boot.md)).
 - Day 16: proved the "faulty" drive slot was fine (the old drive was the fault), then signed off and began sanitizing the previous owner's drives.
 - Day 17: booted a rescue disk through the iDRAC with no USB stick and finished sanitizing the last drive. [Media sanitization](docs/inventory/media-sanitization.md).
+- Day 18: inspected the new SSDs and pulled the old hard drives.
+- Day 19: removed the last old drive and bagged all retired media for certified destruction, installed the new SSDs, switched the storage controller to pass-through (HBA) mode and the server to UEFI boot with network boot off.
+- Day 20: confirmed both SSDs are healthy on our own server, and signed plan v4: the product direction, Azure and the budget.
+- Day 21: opened one switch port for the server and installed Proxmox VE 9.3 on a ZFS mirror with Secure Boot on, reachable only from inside the lab.
+- Day 22: wrote a fourth logged firewall rule so the server can fetch updates, and proved it in the traffic log. The firewall's validation caught our first attempt.
+- Day 23: saved a known-good firewall snapshot, installed 25 Proxmox updates, and updated both SSDs' firmware one at a time to close a security issue and a known drive-hang bug. [SRV1 build log](docs/build/srv1.md).
 
 ![Security rules overview](docs/diagrams/security-rules-overview.png)
+
+*Security rules as of Day 10. The srv1 update rule (Day 22) is in the [FW1 security policy](docs/network/fw1-policy.md).*
 
 Full record: [power-on log](docs/inventory/power-on-log.md).
 
@@ -32,22 +40,25 @@ Full record: [power-on log](docs/inventory/power-on-log.md).
 
 | Role | Device | Status |
 | --- | --- | --- |
-| Firewall and router between lab zones | Palo Alto PA-220 | Running: three lab zones plus an outside zone; first logged security rules and outbound NAT (Day 10) |
+| Firewall and router between lab zones | Palo Alto PA-220 | Running: three lab zones plus an outside zone; four logged security rules (Day 10; srv1 updates rule Day 22) and outbound NAT |
 | Lab switch | Cisco Catalyst 2960G-24TC-L | Running: VLANs 10, 20, 30 and 999; trunk to the firewall; SSH-only management |
-| Virtualization server | Dell PowerEdge R730 (Proxmox VE next) | Hardware tested (memory, CPU, power); iDRAC hardened on the management VLAN; old drives sanitized; 2 x 960 GB enterprise SSDs received |
+| Virtualization server | Dell PowerEdge R730 | Running: Proxmox VE 9.3 on a ZFS mirror of 2 x 960 GB enterprise SSDs, Secure Boot on, patched (Day 23), SSD firmware current; iDRAC hardened on the management VLAN; old drives removed for certified destruction |
 | Monitoring / jump box | Raspberry Pi 4 | Running: jump box on MGMT; updates and time through the firewall only |
-| Cloud | AWS | Planned |
+| Cloud | Azure | Planned (AWS not before Feb 28, 2027) |
 
 Shelved as spares: a second 2960G, a Catalyst 3560G and a Cisco ISR 4331. The lab runs only what earns its place.
 
 ## Roadmap
 
-1. Infrastructure: segmented network behind the firewall, Proxmox, backups
-2. AI-powered IT Operations Command Center
-3. Enterprise Knowledge Hub (RAG with citations)
-4. AI business document automation
-5. Hybrid cloud deployment on AWS
-6. AI cloud cost advisor
+Current plan: v4, signed by both builders on Day 20 (Mon Nov 30, 2026).
+
+1. Infrastructure: segmented network behind the firewall, Proxmox (running since Day 21), host hardening, backups.
+2. Flagship product: an AI operations and security analyst for lean IT teams and MSPs, with three modules:
+   - Know: exposure and patch triage
+   - Notice: configuration change watchdog
+   - Explain: incident timeline
+3. Architecture: a sensor in the lab (mon1, a sensor and syslog receiver VM) and a console in Azure, connected outbound-only from the lab. The lab is never reachable from the internet.
+4. Target: v1.0.0 by Feb 28, 2027. Development happens on the laptop for now (no separate dev VM).
 
 ## Repository Layout
 
@@ -56,4 +67,3 @@ Shelved as spares: a second 2960G, a Catalyst 3560G and a Cisco ISR 4331. The la
 - `docs/build/`: build logs for each device
 - `docs/diagrams/`: architecture diagrams
 - `docs/decisions/`: one short file per architecture decision
-- `projects/`: application code, added as each project starts
