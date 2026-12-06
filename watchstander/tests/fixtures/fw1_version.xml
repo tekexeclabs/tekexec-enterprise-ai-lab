@@ -1,0 +1,11 @@
+<response status="success"><result>
+<hostname>fw1</hostname>
+<ip-address>10.20.10.3</ip-address>
+<netmask>255.255.255.0</netmask>
+<mac-address>00:00:5e:00:53:01</mac-address>
+<model>PA-220</model>
+<serial>FAKESERIALFW10001</serial>
+<sw-version>9.1.0</sw-version>
+<app-version>0000-0000</app-version>
+<multi-vsys>off</multi-vsys>
+</result></response>

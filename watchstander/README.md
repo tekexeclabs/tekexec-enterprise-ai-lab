@@ -1,0 +1,206 @@
+# Watchstander sensor
+
+Part of TEK EXEC Watchstander (plan v4): the **sensor** runs in the lab on mon1 and only reads
+from lab devices. This first piece is task **SEN-01 "hello inventory"**, the milestone M1 gate:
+one screen showing FW1, SW1, the SRV1 iDRAC and SRV1 Proxmox with model, software version,
+status and last-seen time.
+
+```
+DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
+------------  ------------------------------  ------------------------------  ------  -----------------------
+FW1           PA-220                          PAN-OS 9.1.x                    ok      2026-12-06 17:30:12 EST
+SW1           WS-C2960G-24TC-L                IOS 15.0(2)SE10a                ok      2026-12-06 17:30:14 EST
+SRV1 iDRAC    PowerEdge R730                  iDRAC 2.86.86.86 / BIOS x.y.z   ok      2026-12-06 17:30:12 EST
+SRV1 Proxmox  Proxmox VE (node srv1, online)  9.3.1                           ok      2026-12-06 17:30:12 EST
+```
+
+*(Illustrative layout from the test fixtures, not a capture from the lab.)*
+
+## What it talks to (read-only)
+
+| Device | Address (from sensor.toml) | Protocol | Calls | Secret file on mon1 |
+| --- | --- | --- | --- | --- |
+| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info>` | `/etc/watchstander/fw1.key` |
+| SW1 IOS 15.0(2)SE10a | 10.20.10.2:22 | SSH (Netmiko `cisco_ios`) | `show version` as a privilege-5 user | `/etc/watchstander/sw1.password` |
+| SRV1 iDRAC8 2.86.86.86 | 10.20.10.20:443 | HTTPS Redfish | `GET /redfish/v1/Managers/iDRAC.Embedded.1`, `GET /redfish/v1/Systems/System.Embedded.1` | `/etc/watchstander/idrac.netrc` |
+| SRV1 Proxmox VE 9.3.1 | 10.20.10.21:8006 | HTTPS API | `GET /api2/json/version`, `GET /api2/json/nodes` | `/etc/watchstander/pve-api.header` |
+
+Only model and version fields are extracted. Serial numbers, service tags, SKUs, UUIDs and MAC
+addresses are in some replies; they are never printed, logged or stored (enforced by a test).
+
+## Facts and assumptions
+
+**Facts (verified Dec 6, 2026):**
+
+- mon1 exists: Debian 13.8 VM at 10.20.20.50 on VLAN 20.
+- The four read-only accounts and their secret files exist on mon1; each was proven from mon1
+  with curl or ssh.
+- FW1 rules from mon1 are committed and logged: `allow-mon1-fw1-api` (https),
+  `allow-mon1-ssh-sw1` (ssh), `allow-mon1-idrac-api` (dell-drac + ssl, 443),
+  `allow-mon1-pve-api` (ssl, tcp/8006). SSH from mon1 to SW1 as the privilege-5 user works, so no
+  SW1 ACL change is needed.
+- The FW1 key must be sent in the POST body (`key=`), with `type` in the URL. The `X-PAN-KEY`
+  header returned HTTP 400 on PAN-OS 9.1.
+- `type=op` `show system info` returned an empty reply from the terminal. The sensor logs its
+  HTTP status and PAN-OS status/code/msg to stderr for debugging; it never affects the table.
+- paramiko 5.x removed `diffie-hellman-group14-sha1` and `ssh-rsa`; paramiko 4.0 implements and
+  offers both, plus `aes256-cbc` (checked against the installed packages on Dec 6, 2026).
+
+**Must check:**
+
+- **Must check:** whether mon1 can download from PyPI and clone from GitHub through FW1. mon1's
+  internet egress is limited to the App-IDs dns, web-browsing, ssl and apt-get. Use Option B
+  below if either is blocked.
+- **Must check:** the first real run on mon1. Confirm the `sw1 ssh negotiated:` log line shows
+  `kex=diffie-hellman-group14-sha1 hostkey=ssh-rsa cipher=aes256-cbc` (or stronger).
+
+## Install on mon1
+
+The sensor runs as root via sudo, because the secret files are root-only. Its venv is
+therefore **root-owned** (`/opt/watchstander/.venv`): if a normal user could write to it, that
+user could change code that root runs.
+
+Prerequisite on mon1 (apt-get is allowed through FW1):
+
+```sh
+sudo apt-get install python3-venv      # Debian 13 ships Python 3.13
+```
+
+### Step 1, on the laptop: build the wheel and the locked requirements
+
+```sh
+cd watchstander
+uv build --wheel                      # dist/watchstander_sensor-0.1.0-py3-none-any.whl
+uv export --no-dev --no-emit-project --format requirements-txt -o dist/requirements.txt
+cp sensor.example.toml dist/
+```
+
+`dist/requirements.txt` pins every dependency with hashes from `uv.lock`.
+
+### Option A: mon1 downloads dependencies from PyPI (Must check)
+
+Copy `dist/` to mon1 (for example as in Option B, step 3), then on mon1:
+
+```sh
+sudo python3 -m venv /opt/watchstander/.venv
+sudo /opt/watchstander/.venv/bin/pip install --require-hashes -r /tmp/watchstander-dist/requirements.txt
+sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.1.0-py3-none-any.whl
+```
+
+### Option B (fallback): no internet needed on mon1
+
+1. On the laptop, download every wheel (no secrets are involved):
+
+   ```sh
+   uvx --python 3.13 pip download --only-binary=:all: --require-hashes \
+       -r dist/requirements.txt -d dist/wheelhouse
+   ```
+
+2. The laptop and mon1 are both x86_64 Linux, so these wheels install on mon1 as they are.
+
+3. Copy through the pi1 jump box:
+
+   ```sh
+   scp -o ProxyJump=<you>@pi1 -r dist <you>@mon1:/tmp/watchstander-dist
+   ```
+
+4. On mon1:
+
+   ```sh
+   sudo python3 -m venv /opt/watchstander/.venv
+   sudo /opt/watchstander/.venv/bin/pip install --no-index --find-links /tmp/watchstander-dist/wheelhouse \
+       --require-hashes -r /tmp/watchstander-dist/requirements.txt
+   sudo /opt/watchstander/.venv/bin/pip install --no-index --no-deps \
+       /tmp/watchstander-dist/watchstander_sensor-0.1.0-py3-none-any.whl
+   ```
+
+Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
+it installed with paramiko 4.0.0 and netmiko 4.8.0. It has not yet been run on mon1.
+
+## Configure
+
+`/etc/watchstander/` already exists on mon1 with mode 700 (root only); keep it that way.
+
+```sh
+sudo install -m 0600 -o root -g root /tmp/watchstander-dist/sensor.example.toml /etc/watchstander/sensor.toml
+sudoedit /etc/watchstander/sensor.toml        # replace CHANGE_ME with the SW1 username
+rm -rf /tmp/watchstander-dist
+```
+
+`sensor.toml` is mode 0600 because it holds the SW1 username, which we keep private.
+
+`sensor.toml` holds no secrets (hosts, the SW1 username, paths to secret files).
+The secret files already exist on mon1. They must be root-only (`chmod 600`, owner root); the
+sensor refuses a secret file that is group- or world-readable (`error (secret-perms)`).
+Formats: `fw1.key` and `sw1.password` hold the value only; `idrac.netrc` is a standard netrc
+whose `machine` equals the iDRAC host in sensor.toml; `pve-api.header` is one line,
+`Authorization: PVEAPIToken=...`.
+
+See [sensor.example.toml](sensor.example.toml).
+
+## Run
+
+```sh
+cd /
+sudo /opt/watchstander/.venv/bin/python -m sensor.hello_inventory
+# or with another config file:
+sudo /opt/watchstander/.venv/bin/python -m sensor.hello_inventory --config /path/to/sensor.toml
+```
+
+- **stdout**: the table. **stderr**: short log lines (FW1 diagnostic, SW1 negotiated SSH
+  algorithms). Neither ever contains secrets, serials or raw device replies.
+- **Exit code**: 0 if all four devices are ok, 1 if any failed, 2 if the config can't be loaded.
+- `last_seen` is the local time (with time zone) of a successful reply **during this run**;
+  `-` on error. Nothing is stored between runs yet.
+
+### Behavior on failure
+
+Each device runs independently, in parallel. One failure never stops the others. A failed
+device shows `error (<class>)`, never the exception text:
+
+| Class | Meaning |
+| --- | --- |
+| `timeout` | No answer within `timeout_seconds` (or the run's hard cap, see below) |
+| `connect` / `tls` / `ssh` | Network, TLS or SSH negotiation failure |
+| `auth` | Credentials rejected (HTTP 401/403, SSH auth) |
+| `http-<code>` | Any other HTTP error status |
+| `api-error` / `empty-reply` / `parse` | Reply not in the expected shape |
+| `config` | Missing key or section in sensor.toml |
+| `secret-missing` / `secret-unreadable` / `secret-perms` / `secret-empty` / `secret-format` / `secret-no-entry` | Problem with a secret file (its content is never shown) |
+
+`timeout_seconds` (default 10) applies to each operation: each HTTP request, and SSH connect,
+auth and command. SW1 does several of these, so the hard cap per device for the whole run is
+3 x timeout + 5 s (35 s by default). A device still running then is shown as `error (timeout)`.
+
+## Known limitations
+
+- **TLS verification is off** for FW1, the iDRAC and Proxmox (self-signed certificates).
+  Certificate pinning is planned.
+- **SW1's SSH host key is not checked** (Netmiko accepts any key). Host key pinning is planned.
+- **paramiko is pinned to `>=4,<5` for SW1 only.** SW1 offers only
+  `diffie-hellman-group14-sha1`, `ssh-rsa` and `aes256-cbc`; paramiko 5.x removed the first two.
+  SW1 is the only SSH device, so the legacy algorithms are only negotiated with SW1. The pin
+  means we miss fixes released only in paramiko 5.x. `tests/test_ssh_algos.py` fails if an
+  upgrade drops the algorithms. An ADR will record this decision.
+- No history: `last_seen` covers this run only.
+
+## Development (laptop)
+
+```sh
+cd watchstander
+uv sync                 # Python 3.13 venv with dev tools
+uv run pytest           # all tests use mocks/fixtures; nothing connects to the lab
+uv run ruff check . && uv run ruff format --check .
+```
+
+Rules for AI-assisted work: [CLAUDE.md](CLAUDE.md).
+
+## Rollback
+
+The sensor changes nothing on lab devices. To remove it from mon1:
+
+```sh
+sudo rm -rf /opt/watchstander
+```
+
+Keep `/etc/watchstander/` (the secret files belong to the lab, not to this package).

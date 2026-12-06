@@ -1,0 +1,7 @@
+<response status="success"><result><system>
+<hostname>fw1</hostname>
+<mac-address>00:00:5e:00:53:01</mac-address>
+<model>PA-220</model>
+<serial>FAKESERIALFW10001</serial>
+<sw-version>9.1.0</sw-version>
+</system></result></response>

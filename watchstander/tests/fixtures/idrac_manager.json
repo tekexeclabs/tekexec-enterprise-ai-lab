@@ -1,0 +1,11 @@
+{
+  "@odata.id": "/redfish/v1/Managers/iDRAC.Embedded.1",
+  "Id": "iDRAC.Embedded.1",
+  "Name": "Manager",
+  "ManagerType": "BMC",
+  "Model": "13G Monolithic",
+  "FirmwareVersion": "2.86.86.86",
+  "UUID": "FAKEUUID-IDRAC-0000-0000-000000000001",
+  "ServiceEntryPointUUID": "FAKEUUID-IDRAC-SEP-0000-000000000002",
+  "Status": {"Health": "OK", "State": "Enabled"}
+}

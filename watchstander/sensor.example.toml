@@ -1,0 +1,29 @@
+# Watchstander sensor configuration (NON-SECRET values only).
+# Copy to /etc/watchstander/sensor.toml on mon1 and replace CHANGE_ME.
+# Secrets never go in this file: each device points to a root-only secret file
+# (mode 0600 or stricter; the sensor refuses group- or world-readable secret files).
+
+# Per-operation timeout in seconds (HTTP request, SSH connect/auth/command).
+timeout_seconds = 10
+
+[fw1]
+# PAN-OS XML API. Key file: the API key only, no newline.
+host = "10.20.10.3"
+key_file = "/etc/watchstander/fw1.key"
+
+[sw1]
+# Cisco IOS over SSH (Netmiko, cisco_ios). Read-only privilege-5 user.
+host = "10.20.10.2"
+username = "CHANGE_ME"
+password_file = "/etc/watchstander/sw1.password"
+
+[idrac]
+# iDRAC8 Redfish. Standard netrc file; its "machine" must equal the host below.
+host = "10.20.10.20"
+netrc_file = "/etc/watchstander/idrac.netrc"
+
+[pve]
+# Proxmox VE API. Header file: one line "Authorization: PVEAPIToken=...".
+host = "10.20.10.21"
+port = 8006
+header_file = "/etc/watchstander/pve-api.header"
