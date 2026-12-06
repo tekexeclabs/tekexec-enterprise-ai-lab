@@ -1,0 +1,2 @@
+{"data": [{"node": "srv1", "status": "online", "id": "node/srv1", "type": "node",
+  "ssl_fingerprint": "FA:KE:FI:NG:ER:PR:IN:T0:01", "maxcpu": 56, "uptime": 123456}]}

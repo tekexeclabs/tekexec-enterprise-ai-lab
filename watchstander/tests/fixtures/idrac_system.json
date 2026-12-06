@@ -1,0 +1,15 @@
+{
+  "@odata.id": "/redfish/v1/Systems/System.Embedded.1",
+  "Id": "System.Embedded.1",
+  "Manufacturer": "Dell Inc.",
+  "Model": "PowerEdge R730",
+  "BiosVersion": "2.19.0",
+  "SKU": "FAKETAG01",
+  "SerialNumber": "FAKESERIALSRV10001",
+  "UUID": "FAKEUUID-SRV1-0000-0000-000000000003",
+  "HostName": "srv1",
+  "PowerState": "On",
+  "Oem": {"Dell": {"DellSystem": {"ChassisServiceTag": "FAKETAG01", "NodeID": "FAKETAG01"}}},
+  "EthernetInterfaces": {"MACAddress": "00:00:5E:00:53:03"},
+  "Status": {"Health": "OK", "State": "Enabled"}
+}
