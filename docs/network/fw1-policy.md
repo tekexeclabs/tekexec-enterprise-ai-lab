@@ -1,11 +1,13 @@
 # FW1 security policy and NAT
 ![Security rules overview](../diagrams/security-rules-overview.png)
 
+*Overview as of Day 10 (three rules). Rule 3, `allow-srv1-updates`, was added on Day 22 and is shown in the tables below.*
+
 Device: FW1, Palo Alto PA-220, PAN-OS 9.1.15-h1
-Committed: Day 10 (Sat Nov 7, 2026), commit job 5, no warnings
+Committed: Day 10 (Sat Nov 7, 2026), commit job 5, no warnings. Rule 3 `allow-srv1-updates` added Day 22 (Thu Dec 3, 2026)
 Related: [FW1 outside interface](fw1-outside.md) · [IP plan](ip-plan.md)
 
-The first rules follow least privilege: the lab may never start a connection to a home device, one host may run six named errands to the internet, and everything else leaving the lab is blocked and logged.
+The rules follow least privilege: the lab may never start a connection to a home device, two named hosts (pi1 and srv1) may run a short list of named errands to the internet, and everything else leaving the lab is blocked and logged.
 
 ## Address objects
 
@@ -13,6 +15,7 @@ The first rules follow least privilege: the lab may never start a connection to 
 | --- | --- | --- |
 | `home-lan` | The home network (kept private) | Lets rules name the home network without publishing its address |
 | `pi1` | 10.20.10.10/32 | The jump box, a single address |
+| `srv1` | 10.20.10.21/32 | The Proxmox VE host, a single address (Day 22) |
 
 ## Security rules (read top to bottom; first match wins)
 
@@ -20,15 +23,17 @@ The first rules follow least privilege: the lab may never start a connection to 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `deny-lab-to-home` | mgmt, platform, apps | untrust | any | `home-lan` | any | any | deny | yes |
 | 2 | `allow-pi1-updates` | mgmt | untrust | `pi1` | any | dns, ntp, ping, web-browsing, ssl, apt-get | application-default | allow | yes |
-| 3 | `deny-lab-outbound-other` | mgmt, platform, apps | untrust | any | any | any | any | deny | yes |
+| 3 | `allow-srv1-updates` | mgmt | untrust | `srv1` | any | dns, web-browsing, ssl, apt-get | application-default | allow | yes |
+| 4 | `deny-lab-outbound-other` | mgmt, platform, apps | untrust | any | any | any | any | deny | yes |
 | built in | `intrazone-default` | same zone | same zone | | | | | allow | no |
 | built in | `interzone-default` | all other | | | | | | deny | no |
 
 ### Why this order
 
-- **Rule 1 is on top** because rule 2's destination is "any", which includes the home network. With rule 1 first, no later mistake (even an "allow any") can reach a home device.
-- **Rule 3 is last** because it would otherwise block rule 2's allowed traffic.
-- **Rules 1 and 3 duplicate the built-in deny on purpose.** The built-in deny writes nothing to the traffic log; these two make every block visible, with a rule name.
+- **Rule 1 is on top** because the destination of rules 2 and 3 is "any", which includes the home network. With rule 1 first, no later mistake (even an "allow any") can reach a home device.
+- **Rule 4 is last** because it would otherwise block the traffic rules 2 and 3 allow.
+- **srv1 gets no NTP or ping.** Its time will come from pi1 on VLAN 10 ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)), so it needs only DNS and package downloads.
+- **Rules 1 and 4 duplicate the built-in deny on purpose.** The built-in deny writes nothing to the traffic log; these two make every block visible, with a rule name.
 - **`application-default`** means each application is allowed only on its normal ports, so DNS on port 53, HTTPS on 443.
 
 ## NAT
@@ -82,7 +87,26 @@ set rulebase nat rules nat-lab-outbound service any
 set rulebase nat rules nat-lab-outbound source-translation dynamic-ip-and-port interface-address interface ethernet1/1
 ```
 
-Each rule also has a one-line description. Snapshot before the change: `day10-before-s3.xml`.
+Each Day 10 rule also has a one-line description. Snapshot before the change: `day10-before-s3.xml`.
+
+### Day 22: srv1 updates rule
+
+```
+set address srv1 ip-netmask 10.20.10.21/32
+
+set rulebase security rules allow-srv1-updates from mgmt
+set rulebase security rules allow-srv1-updates to untrust
+set rulebase security rules allow-srv1-updates source srv1
+set rulebase security rules allow-srv1-updates destination any
+set rulebase security rules allow-srv1-updates application [ dns web-browsing ssl apt-get ]
+set rulebase security rules allow-srv1-updates service application-default
+set rulebase security rules allow-srv1-updates action allow
+set rulebase security rules allow-srv1-updates log-end yes
+
+move rulebase security rules allow-srv1-updates before deny-lab-outbound-other
+```
+
+These commands reproduce the committed rule; they are not a transcript of the session. The first commit was rejected by validation (missing destination zone) and fixed; reading the rule back before the successful commit narrowed its source zone to mgmt. Known-good snapshot after the change: `day22-after.xml` (saved Day 23).
 
 ## Proof with real traffic (from pi1)
 
@@ -95,6 +119,14 @@ Each rule also has a one-line description. Snapshot before the change: `day10-be
 | apt update | Debian and Raspberry Pi package servers | allow | 1.9 MB fetched; 35 packages upgradable | `allow-pi1-updates` (apt-get) |
 | ping | the home router | deny | 0/4 replies | `deny-lab-to-home` |
 | SSH | github.com:22 | deny | Connection timed out | `deny-lab-outbound-other` |
+
+### Day 22 proof (from srv1)
+
+| Test | From srv1 to | Expected | Actual | Rule FW1 logged |
+| --- | --- | --- | --- | --- |
+| DNS | 1.1.1.1 | allow | Lookup succeeded | `allow-srv1-updates` (dns-base) |
+
+Traffic log entry: 2026/12/03 21:43:27, `dns-base`, mgmt -> untrust, 10.20.10.21 -> 1.1.1.1 port 53, rule `allow-srv1-updates`, action allow, end reason aged-out.
 
 ## Traffic log excerpt (sanitized, newest first)
 
@@ -115,14 +147,15 @@ Source for every row: 10.20.10.10 (pi1). Rows are written when a session ends. T
 
 - **NTP started syncing within seconds of the commit.** pi1 had been trying all along, silently blocked by the built-in deny.
 - **App-ID names what the traffic really is.** Package downloads appeared as `apt-get`, not `web-browsing`, which is why `apt-get` is on the list. DNS and NTP appear as `dns-base` and `ntp-base`.
+- **Validation catches an incomplete rule (Day 22).** The first commit of `allow-srv1-updates` was rejected for a missing destination zone, before anything went live.
 - **The blocked SSH attempt shows `not-applicable`.** It was denied on its first packet, before any application data existed to identify. A ping carries its type in the first packet, so it was named.
 
 ## Recovery
 
-`load config from day10-before-s3.xml`, then validate and commit. Unplugging the outside cable stops all outside traffic instantly.
+`load config from day22-after.xml` (known-good, saved Day 23), then validate and commit. Unplugging the outside cable stops all outside traffic instantly.
 
 ## Open items
 
-- Only pi1 has outbound access. Hosts on PLATFORM and APPS get rules when they exist (the Proxmox VMs).
+- Only pi1 and srv1 have outbound access. Hosts on PLATFORM and APPS get rules when they exist (the Proxmox VMs).
 - Traffic between lab zones is still handled by the built-in rules (allowed within a zone, denied between zones, not logged).
 - The lab is IPv4-only: FW1 routes no IPv6 traffic. Decided in [ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md) (Day 11).

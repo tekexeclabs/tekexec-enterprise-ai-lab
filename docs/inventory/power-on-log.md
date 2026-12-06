@@ -307,3 +307,62 @@ Note: home network addresses, FW1's outside address and usernames are kept in pr
 | SRV1 | Zero-overwrite of the whole 100 GB SSD, then full read-back | Every byte reads zero, to the last byte | Clear done; SSD queued for certified destruction |
 
 Sanitization summary: [media-sanitization.md](media-sanitization.md).
+
+## Day 18: Mon Nov 23, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| SRV1 | Inspected the two new Intel D3-S4510 960 GB enterprise SSDs | No damage; labels match the seller's listing | PASS |
+| SRV1 | Removed the two old 1 TB SAS HDDs (bays 0 and 2), server off | Both drives out | Done |
+| SRV1 | Lid off with power fully cut; looked for the 100 GB SSD | Located in the slim optical bay (confirms the Day 15 finding) | Done |
+
+## Day 19: Tue Nov 24, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| SRV1 | Removed the 100 GB SATA SSD from the slim optical bay | SSD out | Done |
+| SRV1 | Bagged all retired media (2 x 1 TB SAS HDD, 1 x 100 GB SSD) and stored it for certified destruction | Held securely | Done |
+| SRV1 | Installed the new SSDs in bays 0 and 1 in Dell carriers; blanks in bays 2-7 | The seller's carriers were a different design and were not used | Done |
+| SRV1 | PERC H730 Mini switched from RAID to HBA (pass-through) mode | Controller Optimal; both SSDs Non-RAID | PASS |
+| SRV1 | Boot mode legacy BIOS -> UEFI; network boot (UEFI PXE and iSCSI) disabled | Settings changed | Done |
+
+Media status: [media-sanitization.md](media-sanitization.md).
+
+## Day 20: Mon Nov 30, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| SRV1 | Read-only SMART check of both SSDs from a rescue disk | Health PASSED; no reallocated or pending sectors; short self-tests passed | PASS |
+| Plan | Plan v4 (product direction, Azure, budget) | Signed by both builders | Accepted |
+
+## Day 21: Wed Dec 2, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| SW1 | Safety copy, then Gi0/6 opened on VLAN 10 (access, portfast) for the SRV1 host network port; configuration saved | Saved | Done |
+| SRV1 | Installed Proxmox VE 9.3 on a ZFS mirror across both SSDs (ashift 12, lz4), Secure Boot on | Install completed | PASS |
+| SRV1 | Host network: srv1.lab.internal, 10.20.10.21 on VLAN 10, rear NIC port 1 (nic0) -> SW1 Gi0/6 | Web interface reachable, only from inside the lab | PASS |
+| SRV1 | `zpool status`; SMART in Proxmox | Pool ONLINE, no errors; SMART PASSED on both SSDs | **PASS: Proxmox running** |
+
+## Day 22: Thu Dec 3, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| FW1 | Address object `srv1` (10.20.10.21/32); rule `allow-srv1-updates`: mgmt -> untrust, source `srv1`, destination any, applications dns, web-browsing, ssl, apt-get, service application-default, allow, log at session end; placed above `deny-lab-outbound-other` | Created | Done |
+| FW1 | First commit | Rejected by validation: missing destination zone | FAIL: caught before going live |
+| FW1 | Fixed the destination zone; read back the rule, which narrowed the source zone to mgmt; commit | Committed | PASS |
+| SRV1, FW1 | DNS lookup from srv1; FW1 traffic log | Lookup succeeded; logged 2026/12/03 21:43:27, `dns-base`, mgmt -> untrust, 10.20.10.21 -> 1.1.1.1 port 53, rule `allow-srv1-updates`, allow | **PASS: rule proven** |
+
+Rule order is now 1 `deny-lab-to-home`, 2 `allow-pi1-updates`, 3 `allow-srv1-updates`, 4 `deny-lab-outbound-other`. srv1 gets no NTP or ping: its time will come from pi1 ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)). Details: [FW1 security policy](../network/fw1-policy.md).
+
+## Day 23: Fri Dec 4, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| FW1 | Saved known-good snapshot `day22-after.xml` | Saved | Done |
+| SRV1 | Switched Proxmox to the free no-subscription repository; enterprise repositories disabled | Repository switched | Done |
+| SRV1 | Installed 25 updates (including OpenSSL and kernel 7.0.14-32); rebooted | Secure Boot still on; ZFS mirror ONLINE, no errors | PASS |
+| SRV1 | SSD firmware XCV10100 -> XCV10165 with the Solidigm Storage Tool 3.2, one drive at a time, full power cycle between | Mirror ONLINE after each drive | PASS |
+| SRV1 | SMART check after the update; tool removed | SMART PASSED on both SSDs | **PASS: firmware current** |
+
+Note: XCV10165 fixes CVE-2021-0148 (INTEL-SA-00535) and a known drive-hang issue. Per [ADR 0002](../decisions/0002-srv1-storage-and-boot.md), firmware was meant to be updated before use; it came on Day 23, after the Day 21 install.

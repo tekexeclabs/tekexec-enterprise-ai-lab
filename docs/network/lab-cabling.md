@@ -1,6 +1,6 @@
 # Lab cabling (standard layout)
 
-Verified Day 9 (Tue Nov 3, 2026); Gi0/5 added Day 12. Port numbers are the numbers printed beside each jack.
+Verified Day 9 (Tue Nov 3, 2026); Gi0/5 added Day 12; Gi0/6 added Day 21 (Wed Dec 2, 2026). Port numbers are the numbers printed beside each jack.
 
 | Cable | SW1 port | Far end | SW1 port mode | Purpose | Verified by |
 | --- | --- | --- | --- | --- | --- |
@@ -9,7 +9,8 @@ Verified Day 9 (Tue Nov 3, 2026); Gi0/5 added Day 12. Port numbers are the numbe
 | Cat6 | Gi0/3 | FW1 port 2 (ethernet1/2) | Trunk, 802.1q, native 999, allowed 10, 20, 30 | Carries all lab VLANs to the firewall | `show interfaces trunk`; FW1 ethernet1/2 up |
 | Cat6 | Gi0/4 | FW1 MGT (10.20.10.3) | Access, VLAN 10 | Firewall management | FW1 `show interface management`: up |
 | Cat6 (5 ft) | Gi0/5 | SRV1 iDRAC dedicated port (10.20.10.20) | Access, VLAN 10, portfast | Server out-of-band management | iDRAC ping, HTTPS and login (Day 12) |
-| None | Gi0/6-24 | Unused (Gi0/6 reserved for the SRV1 trunk, at the Proxmox install) | Access, VLAN 999, shut down | Locked by default | `show interfaces status`: disabled |
+| Cat6 | Gi0/6 | SRV1 rear NIC port 1 (nic0), Proxmox host (10.20.10.21) | Access, VLAN 10, portfast (becomes a trunk later, LAB-05) | Server host management | Proxmox host reachable at 10.20.10.21 from inside the lab (Day 21) |
+| None | Gi0/7-24 | Unused | Access, VLAN 999, shut down | Locked by default | `show interfaces status`: disabled |
 
 ## Firewall side (FW1, PA-220)
 
