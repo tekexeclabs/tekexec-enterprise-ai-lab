@@ -126,7 +126,7 @@ These commands reproduce the committed rule; they are not a transcript of the se
 | --- | --- | --- | --- | --- |
 | DNS | 1.1.1.1 | allow | Lookup succeeded | `allow-srv1-updates` (dns-base) |
 
-Traffic log entry: 2026/12/03 21:43:27, `dns-base`, mgmt -> untrust, 10.20.10.21 -> 1.1.1.1 port 53, rule `allow-srv1-updates`, action allow (end reason: pending, not recorded).
+Traffic log entry: 2026/12/03 21:43:27, `dns-base`, mgmt -> untrust, 10.20.10.21 -> 1.1.1.1 port 53, rule `allow-srv1-updates`, action allow, end reason aged-out.
 
 ## Traffic log excerpt (sanitized, newest first)
 

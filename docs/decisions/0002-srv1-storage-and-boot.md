@@ -61,6 +61,6 @@ $300 plus tax for the two SSDs (November 2026, used, from a 99.7%-rated seller w
 | Firmware | XCV10100 -> XCV10165 (fixes CVE-2021-0148, INTEL-SA-00535, and a known drive-hang issue); mirror ONLINE after each drive; SMART PASSED afterwards | Day 23 |
 | ZFS cache | ARC maximum set by the installer to about 10% of RAM (12,879 MiB) | Day 21 |
 
-The validation items under Consequences were met on Day 21: each SSD's health readable, `zpool status` ONLINE with no errors, Secure Boot enabled. One deviation: Decision 2 called for firmware updates **before use**, but the firmware was updated on Day 23, after the Day 21 install; both drives were updated one at a time with the mirror ONLINE throughout.
+The validation items under Consequences were met on Day 21: each SSD shown by its real model, each SSD's health readable, `zpool status` ONLINE with no errors, Secure Boot enabled. One deviation: Decision 2 called for firmware updates **before use**, but the firmware was updated on Day 23, after the Day 21 install; both drives were updated one at a time with the mirror ONLINE throughout.
 
 Still pending: monthly scrub, ZFS event alerts, and backups to a separate target.
