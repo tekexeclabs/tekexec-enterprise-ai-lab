@@ -119,14 +119,17 @@ it installed with paramiko 4.0.0 and netmiko 4.8.0. It has not yet been run on m
 
 ## Configure
 
+`/etc/watchstander/` already exists on mon1 with mode 700 (root only); keep it that way.
+
 ```sh
-sudo install -d -m 0755 /etc/watchstander
-sudo install -m 0644 /tmp/watchstander-dist/sensor.example.toml /etc/watchstander/sensor.toml
+sudo install -m 0600 -o root -g root /tmp/watchstander-dist/sensor.example.toml /etc/watchstander/sensor.toml
 sudoedit /etc/watchstander/sensor.toml        # replace CHANGE_ME with the SW1 username
 rm -rf /tmp/watchstander-dist
 ```
 
-`sensor.toml` holds only non-secret values (hosts, the SW1 username, paths to secret files).
+`sensor.toml` is mode 0600 because it holds the SW1 username, which we keep private.
+
+`sensor.toml` holds no secrets (hosts, the SW1 username, paths to secret files).
 The secret files already exist on mon1. They must be root-only (`chmod 600`, owner root); the
 sensor refuses a secret file that is group- or world-readable (`error (secret-perms)`).
 Formats: `fw1.key` and `sw1.password` hold the value only; `idrac.netrc` is a standard netrc
