@@ -1,0 +1,370 @@
+"""Redaction engine for device XML (SEN-07). Deny by default, three layers:
+
+1. Path rules (allowlist). A Ruleset names the subtrees Watchstander uses. Inside them:
+   secret tags (phash, password, key, ...) are replaced whole, free-text tags are replaced,
+   username fields are pseudonymised. Anything outside them is unrecognised: its values become
+   [REDACTED:unrecognised] and its tag path (never a value) is counted for the manifest.
+2. Value rules, on every value that is kept: PEM blocks, PAN-OS encrypted values, crypt
+   hashes, MACs, UUIDs, serial-like numbers, long base64/hex blobs, and IP addresses
+   (FW1 untrust address -> [UNTRUST-IP], home networks -> [HOME-NET], public -> [PUBLIC-IP];
+   private lab addresses such as 10.20.0.0/16 are kept).
+3. Final check (`verify`) on the serialised output with the same detectors plus every
+   sensitive value seen during redaction. One hit raises RedactionFailed: write nothing.
+
+Error messages never contain the matched value, only the detector name.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import re
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from xml.etree.ElementTree import Element
+
+from ..common import CollectorError
+from .pseudonym import Pseudonymizer
+
+IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
+IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+UNRECOGNISED = "[REDACTED:unrecognised]"
+FREE_TEXT = "[REDACTED:free-text]"
+
+# Tags whose whole content is secret or identifying, wherever they appear in a kept subtree.
+SECRET_TAGS = frozenset(
+    {
+        "phash",
+        "password",
+        "passwd",
+        "key",
+        "secret",
+        "pre-shared-key",
+        "authentication-key",
+        "community",
+        "community-string",
+        "authpwd",
+        "privpwd",
+        "private-key",
+        "public-key",
+        "certificate",
+        "serial",
+        "mac-address",
+        "uuid",
+    }
+)
+FREE_TEXT_TAGS = frozenset({"description", "comment"})
+# source-user values that are PAN-OS keywords, not usernames.
+USER_KEYWORDS = frozenset({"any", "known-user", "unknown", "pre-logon"})
+
+PEM_RE = re.compile(r"-----BEGIN[ A-Z0-9]*-----")
+# Assumption: PAN-OS shows master-key-encrypted values as "-AQ==..." (seen on PAN-OS configs).
+ENCRYPTED_RE = re.compile(r"-AQ==\S*")
+CRYPT_RE = re.compile(r"\$(?:1|2[abxy]|5|6|sha256|sha512)\$\S+")
+MAC_RE = re.compile(
+    r"(?<![0-9A-Fa-f:.-])(?:[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}"
+    r"|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})(?![0-9A-Fa-f:.-])"
+)
+UUID_RE = re.compile(
+    r"(?<![0-9A-Fa-f-])[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![0-9A-Fa-f-])"
+)
+SERIAL_RE = re.compile(r"(?<![\w-])\d{12,15}(?![\w-])")
+BLOB_RE = re.compile(r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/]{40,}={0,2}(?![A-Za-z0-9+/=_-])")
+IPV4_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:\.\d{1,3}){3})(?:/\d{1,2})?(?![\w.])")
+IPV6_RE = re.compile(
+    r"(?<![\w:.])([0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7})(?:/\d{1,3})?(?![\w:.])"
+)
+
+KEPT_RANGES: tuple[IPNetwork, ...] = tuple(
+    ipaddress.ip_network(n)
+    for n in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "fc00::/7",
+        "fe80::/10",
+        "::1/128",
+    )
+)
+NETMASKS = frozenset(str(ipaddress.IPv4Network(f"0.0.0.0/{n}").netmask) for n in range(33))
+
+# Detectors used by the final check, in order. Name -> pattern.
+DETECTORS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("pem", PEM_RE),
+    ("encrypted", ENCRYPTED_RE),
+    ("hash", CRYPT_RE),
+    ("mac", MAC_RE),
+    ("uuid", UUID_RE),
+    ("serial", SERIAL_RE),
+    ("blob", BLOB_RE),
+)
+MIN_LITERAL = 6  # shorter sensitive literals are not searched for (too many false hits)
+
+
+class RedactionFailed(CollectorError):
+    """The final check found something sensitive in the output. Nothing may be written."""
+
+    def __init__(self, detector: str) -> None:
+        super().__init__("redaction-failed")
+        self.detector = detector
+
+
+@dataclass(frozen=True)
+class Ruleset:
+    """Path rules for one document. Paths are tag names joined by '/', from the root tag."""
+
+    name: str
+    root: str
+    keep_subtrees: tuple[str, ...]
+    keep_ancestor_attrs: frozenset[tuple[str, str]] = frozenset()
+    user_attrs: frozenset[tuple[str, str]] = frozenset()
+    user_text: frozenset[str] = frozenset()
+    user_path_text: frozenset[str] = frozenset()
+    redact_text: frozenset[str] = frozenset()
+    ancestors: frozenset[str] = field(init=False)
+
+    def __post_init__(self) -> None:
+        anc = set()
+        for path in self.keep_subtrees:
+            parts = path.split("/")
+            anc.update("/".join(parts[:i]) for i in range(1, len(parts)))
+        object.__setattr__(self, "ancestors", frozenset(anc))
+
+
+@dataclass
+class Report:
+    counts: Counter[str] = field(default_factory=Counter)
+    unrecognised: Counter[str] = field(default_factory=Counter)
+
+
+class Redactor:
+    """Redacts documents in place. One Redactor per snapshot run, so pseudonyms and the
+    sensitive-value list are shared across the system info, config and log documents."""
+
+    def __init__(
+        self,
+        pseudonymizer: Pseudonymizer,
+        home_networks: Iterable[IPNetwork] = (),
+        untrust_ips: Iterable[IPAddress] = (),
+    ) -> None:
+        self._pseudo = pseudonymizer
+        self._home = tuple(home_networks)
+        self._untrust: set[IPAddress] = set(untrust_ips)
+        self._usernames: set[str] = set()
+        self._sensitive: set[str] = set()
+        self.reports: dict[str, Report] = {}
+        self._report = Report()
+
+    # --- setup --------------------------------------------------------------------------
+
+    def learn_untrust(self, config: Element, zones: Iterable[str]) -> int:
+        """Find the addresses of interfaces in the untrust zone(s) of a raw <config>.
+
+        Returns how many interface addresses could not be resolved (e.g. an address object
+        name instead of a literal, or DHCP); those fall back to the home/public IP rules.
+        """
+        zones = set(zones)
+        ifaces: set[str] = set()
+        for zone in config.iterfind("devices/entry/vsys/entry/zone/entry"):
+            if zone.get("name") in zones:
+                ifaces.update(
+                    (m.text or "").strip() for m in zone.iterfind("network/layer3/member")
+                )
+        unresolved = 0
+        for root in config.iterfind("devices/entry/network/interface"):
+            for entry in root.iter("entry"):
+                if entry.get("name") not in ifaces:
+                    continue
+                for ip in [*entry.iterfind("layer3/ip/entry"), *entry.iterfind("ip/entry")]:
+                    try:
+                        addr = ipaddress.ip_interface(ip.get("name", "")).ip
+                    except ValueError:
+                        unresolved += 1
+                        continue
+                    self._untrust.add(addr)
+                    self._sensitive.add(str(addr))
+        return unresolved
+
+    # --- redaction ----------------------------------------------------------------------
+
+    def redact(self, root: Element, rules: Ruleset) -> Element:
+        if root.tag != rules.root:
+            raise CollectorError("parse")
+        self._report = self.reports.setdefault(rules.name, Report())
+        self._collect_usernames(root, rules)
+        self._walk(root, root.tag, rules, in_keep=False)
+        return root
+
+    def _collect_usernames(self, root: Element, rules: Ruleset) -> None:
+        def visit(el: Element, path: str) -> None:
+            for attr, value in el.attrib.items():
+                if (path, attr) in rules.user_attrs and value.strip():
+                    self._usernames.add(value.strip())
+            if path in rules.user_text and el.text and el.text.strip():
+                name = el.text.strip()
+                if name not in USER_KEYWORDS:
+                    self._usernames.add(name)
+            for child in el:
+                visit(child, f"{path}/{child.tag}")
+
+        visit(root, root.tag)
+
+    def _walk(self, el: Element, path: str, rules: Ruleset, in_keep: bool) -> None:
+        if in_keep or path in rules.keep_subtrees:
+            self._kept(el, path, rules)
+            return
+        if path not in rules.ancestors:
+            self._replace(el, UNRECOGNISED)
+            self._report.unrecognised[path] += 1
+            return
+        for attr, value in list(el.attrib.items()):
+            if (path, attr) in rules.keep_ancestor_attrs:
+                el.set(attr, self._value(value))
+            else:
+                el.set(attr, UNRECOGNISED)
+                self._report.unrecognised[f"{path}@{attr}"] += 1
+        if el.text and el.text.strip():
+            el.text = UNRECOGNISED
+            self._report.unrecognised[f"{path}#text"] += 1
+        for child in el:
+            self._walk(child, f"{path}/{child.tag}", rules, in_keep=False)
+
+    def _kept(self, el: Element, path: str, rules: Ruleset) -> None:
+        tag = el.tag
+        if tag in SECRET_TAGS:
+            if (el.text or "").strip() or len(el) or el.attrib:
+                self._remember_secret(el)
+                self._replace(el, f"[REDACTED:{tag}]")
+                self._report.counts[tag] += 1
+            return
+        if tag in FREE_TEXT_TAGS or path in rules.redact_text:
+            if (el.text or "").strip() or len(el):
+                self._replace(el, FREE_TEXT)
+                self._report.counts["free-text"] += 1
+            return
+        for attr, value in list(el.attrib.items()):
+            if (path, attr) in rules.user_attrs:
+                el.set(attr, self._user(value))
+            else:
+                el.set(attr, self._value(value))
+        if el.text and el.text.strip():
+            if path in rules.user_text:
+                el.text = self._user(el.text)
+            elif path in rules.user_path_text:
+                el.text = self._value(self._users_in_text(el.text))
+            else:
+                el.text = self._value(el.text)
+        for child in el:
+            self._kept(child, f"{path}/{child.tag}", rules)
+
+    @staticmethod
+    def _replace(el: Element, text: str) -> None:
+        tail = el.tail
+        el.clear()
+        el.text = text
+        el.tail = tail
+
+    def _remember_secret(self, el: Element) -> None:
+        for text in el.itertext():
+            for token in text.split():
+                if len(token) >= MIN_LITERAL:
+                    self._sensitive.add(token)
+
+    def _user(self, value: str) -> str:
+        name = value.strip()
+        if not name or name in USER_KEYWORDS:
+            return value
+        self._report.counts["username"] += 1
+        return self._pseudo.user(name)
+
+    def _users_in_text(self, text: str) -> str:
+        """Pseudonymise known usernames inside free text (config log `path`), whole tokens
+        only, plus the token after a `users`/`user` path element."""
+        for name in sorted(self._usernames, key=len, reverse=True):
+            pattern = re.compile(rf"(?<![\w.@\\-]){re.escape(name)}(?![\w.@\\-])")
+            text, n = pattern.subn(self._pseudo.user(name), text)
+            if n:
+                self._report.counts["username"] += n
+
+        def after_users(m: re.Match[str]) -> str:
+            name = m.group(2)
+            if name.startswith("user-") or name in USER_KEYWORDS:
+                return m.group(0)
+            self._usernames.add(name)
+            self._report.counts["username"] += 1
+            return m.group(1) + self._pseudo.user(name)
+
+        return re.sub(r"(\busers?\s+)([^\s\]'\"]+)", after_users, text)
+
+    def _value(self, value: str) -> str:
+        counts = self._report.counts
+        if PEM_RE.search(value):
+            counts["pem"] += 1
+            return "[REDACTED:pem]"
+        for name, pattern, placeholder in (
+            ("encrypted", ENCRYPTED_RE, "[REDACTED:encrypted]"),
+            ("hash", CRYPT_RE, "[REDACTED:hash]"),
+            ("mac", MAC_RE, "[MAC]"),
+            ("uuid", UUID_RE, "[REDACTED:uuid]"),
+            ("serial", SERIAL_RE, "[REDACTED:serial]"),
+            ("blob", BLOB_RE, "[REDACTED:blob]"),
+        ):
+            value, n = pattern.subn(self._remembered(placeholder), value)
+            if n:
+                counts[name] += n
+        value = IPV4_RE.sub(self._ip_sub, value)
+        return IPV6_RE.sub(self._ip_sub, value)
+
+    def _remembered(self, placeholder: str):
+        def sub(m: re.Match[str]) -> str:
+            if len(m.group(0)) >= MIN_LITERAL:
+                self._sensitive.add(m.group(0))
+            return placeholder
+
+        return sub
+
+    def _ip_sub(self, m: re.Match[str]) -> str:
+        try:
+            ip = ipaddress.ip_address(m.group(1))
+        except ValueError:
+            return m.group(0)
+        label = self._classify(ip)
+        if label is None:
+            return m.group(0)
+        self._report.counts[label.strip("[]").lower()] += 1
+        self._sensitive.add(str(ip))
+        return label
+
+    def _classify(self, ip: IPAddress) -> str | None:
+        if ip in self._untrust:
+            return "[UNTRUST-IP]"
+        if any(ip.version == n.version and ip in n for n in self._home):
+            return "[HOME-NET]"
+        if ip.is_unspecified or (ip.version == 4 and str(ip) in NETMASKS):
+            return None
+        if any(ip.version == n.version and ip in n for n in KEPT_RANGES):
+            return None
+        return "[PUBLIC-IP]"
+
+    # --- final check --------------------------------------------------------------------
+
+    def verify(self, text: str) -> None:
+        """Raise RedactionFailed if the serialised output still holds anything sensitive."""
+        for name, pattern in DETECTORS:
+            if pattern.search(text):
+                raise RedactionFailed(name)
+        for regex in (IPV4_RE, IPV6_RE):
+            for m in regex.finditer(text):
+                try:
+                    ip = ipaddress.ip_address(m.group(1))
+                except ValueError:
+                    continue
+                if self._classify(ip) is not None:
+                    raise RedactionFailed("ip")
+        for literal in self._sensitive:
+            if len(literal) >= MIN_LITERAL and literal in text:
+                raise RedactionFailed("known-value")
