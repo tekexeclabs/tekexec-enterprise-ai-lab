@@ -20,7 +20,7 @@ SRV1 Proxmox  Proxmox VE (node srv1, online)  9.3.1                           ok
 
 | Device | Address (from sensor.toml) | Protocol | Calls | Secret file on mon1 |
 | --- | --- | --- | --- | --- |
-| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info>` | `/etc/watchstander/fw1.key` |
+| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info></info></system></show>` (key and cmd in body) | `/etc/watchstander/fw1.key` |
 | SW1 IOS 15.0(2)SE10a | 10.20.10.2:22 | SSH (Netmiko `cisco_ios`) | `show version` as a privilege-5 user | `/etc/watchstander/sw1.password` |
 | SRV1 iDRAC8 2.86.86.86 | 10.20.10.20:443 | HTTPS Redfish | `GET /redfish/v1/Managers/iDRAC.Embedded.1`, `GET /redfish/v1/Systems/System.Embedded.1` | `/etc/watchstander/idrac.netrc` |
 | SRV1 Proxmox VE 9.3.1 | 10.20.10.21:8006 | HTTPS API | `GET /api2/json/version`, `GET /api2/json/nodes` | `/etc/watchstander/pve-api.header` |
@@ -43,6 +43,9 @@ addresses are in some replies; they are never printed, logged or stored (enforce
   header returned HTTP 400 on PAN-OS 9.1.
 - `type=op` `show system info` returned an empty reply from the terminal. The sensor logs its
   HTTP status and PAN-OS status/code/msg to stderr for debugging; it never affects the table.
+- On mon1 the diagnostic logged `http=400 panos_status=error panos_code=400
+  msg=Illegal parameter [request]`. Cause: the `cmd` XML was malformed (`<info>` was never
+  closed). Fixed in the SEN-01 follow-up; the fix is not yet re-run on mon1.
 - paramiko 5.x removed `diffie-hellman-group14-sha1` and `ssh-rsa`; paramiko 4.0 implements and
   offers both, plus `aes256-cbc` (checked against the installed packages on Dec 6, 2026).
 
@@ -51,8 +54,9 @@ addresses are in some replies; they are never printed, logged or stored (enforce
 - **Must check:** whether mon1 can download from PyPI and clone from GitHub through FW1. mon1's
   internet egress is limited to the App-IDs dns, web-browsing, ssl and apt-get. Use Option B
   below if either is blocked.
-- **Must check:** the first real run on mon1. Confirm the `sw1 ssh negotiated:` log line shows
-  `kex=diffie-hellman-group14-sha1 hostkey=ssh-rsa cipher=aes256-cbc` (or stronger).
+- **Must check:** each run on mon1 logs `sw1 ssh negotiated: hostkey=... cipher=...`. The first
+  run showed `hostkey=ssh-rsa cipher=aes128-cbc`. The kex is not logged: paramiko 4.x does not
+  keep it after the handshake.
 
 ## Install on mon1
 
@@ -115,7 +119,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
-it installed with paramiko 4.0.0 and netmiko 4.8.0. It has not yet been run on mon1.
+it installed with paramiko 4.0.0 and netmiko 4.8.0. It has been run on mon1 (M1 hello inventory, 2026-12-06).
 
 ## Configure
 
@@ -177,11 +181,13 @@ auth and command. SW1 does several of these, so the hard cap per device for the 
 - **TLS verification is off** for FW1, the iDRAC and Proxmox (self-signed certificates).
   Certificate pinning is planned.
 - **SW1's SSH host key is not checked** (Netmiko accepts any key). Host key pinning is planned.
-- **paramiko is pinned to `>=4,<5` for SW1 only.** SW1 offers only
-  `diffie-hellman-group14-sha1`, `ssh-rsa` and `aes256-cbc`; paramiko 5.x removed the first two.
-  SW1 is the only SSH device, so the legacy algorithms are only negotiated with SW1. The pin
-  means we miss fixes released only in paramiko 5.x. `tests/test_ssh_algos.py` fails if an
-  upgrade drops the algorithms. An ADR will record this decision.
+- **paramiko is pinned to `>=4,<5` for SW1 only.** SW1 needs legacy SSH: OpenSSH on mon1
+  needed `+diffie-hellman-group14-sha1`, `+ssh-rsa` and `+aes256-cbc` to connect. paramiko 5.x
+  removed the first two. SW1 is the only SSH device, so the legacy algorithms are only
+  negotiated with SW1. The pin means we miss fixes released only in paramiko 5.x, and CI
+  accepts CVE-2026-44405 (SHA-1 RSA) until 2027-03-31. `tests/test_ssh_algos.py` fails if an
+  upgrade drops the algorithms. See
+  [ADR 0001](docs/decisions/0001-pin-paramiko-4.md).
 - No history: `last_seen` covers this run only.
 
 ## Development (laptop)

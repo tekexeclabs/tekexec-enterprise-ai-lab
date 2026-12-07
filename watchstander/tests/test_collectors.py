@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from urllib.parse import parse_qs
+
 import httpx
 import pytest
+from defusedxml import ElementTree as SafeET
 
 from sensor import config, ios, panos, pve, redfish
 from sensor.common import CollectorError, classify, read_secret
-from tests.conftest import IDRAC_PASSWORD, SW1_USER, fixture_bytes
+from tests.conftest import FW1_KEY, IDRAC_PASSWORD, SW1_USER, fixture_bytes
 
 
 @pytest.fixture
@@ -55,6 +58,32 @@ def test_fw1_diagnostic_logs_status_only(cfg, fake_lab, caplog):
     assert "FAKESERIALFW10001" not in caplog.text
 
 
+def test_fw1_op_cmd_is_well_formed_xml():
+    root = SafeET.fromstring(panos.CMD_SYSTEM_INFO)
+    assert [e.tag for e in root.iter()] == ["show", "system", "info"]
+
+
+def test_fw1_op_request_shape(cfg, fake_lab):
+    panos.log_system_info_diagnostic(cfg["fw1"], 10, fake_lab.transport)
+    (req,) = fake_lab.requests
+    assert req.method == "POST"
+    assert str(req.url) == "https://10.20.10.3/api/?type=op"  # no key, no cmd in the URL
+    assert sorted(parse_qs(req.content.decode())) == ["cmd", "key"]
+
+
+def test_fw1_op_malformed_cmd_regression(cfg, fake_lab, caplog, monkeypatch):
+    """SEN-01 follow-up: the old malformed cmd reproduces the mon1 HTTP 400 log line."""
+    caplog.set_level("INFO")
+    monkeypatch.setattr(panos, "CMD_SYSTEM_INFO", "<show><system><info></system></show>")
+    panos.log_system_info_diagnostic(cfg["fw1"], 10, fake_lab.transport)
+    assert (
+        "fw1 diag type=op show-system-info: http=400 panos_status=error panos_code=400 "
+        "msg=Illegal parameter [request]"
+    ) in caplog.text
+    for secret in (FW1_KEY, "FAKESERIALFW10001"):
+        assert secret not in caplog.text
+
+
 @pytest.mark.parametrize(
     ("response", "expected"),
     [
@@ -80,6 +109,34 @@ def test_fw1_diagnostic_never_raises(cfg, fake_lab, caplog):
     fake_lab.overrides[("10.20.10.3", "/api/?op")] = boom
     panos.log_system_info_diagnostic(cfg["fw1"], 10, fake_lab.transport)
     assert "request failed (timeout)" in caplog.text
+
+
+def test_sw1_negotiated_log_line(caplog):
+    class FakeTransport:
+        kex_engine = None  # what paramiko 4.x leaves after the handshake
+        host_key_type = "ssh-rsa"
+        local_cipher = "aes128-cbc"
+
+    class FakeClient:
+        def get_transport(self):
+            return FakeTransport()
+
+    class Conn:
+        remote_conn_pre = FakeClient()
+
+    caplog.set_level("INFO")
+    ios._log_negotiated(Conn())
+    assert "sw1 ssh negotiated: hostkey=ssh-rsa cipher=aes128-cbc" in caplog.text
+    assert "kex=" not in caplog.text
+
+
+def test_sw1_negotiated_log_unavailable(caplog):
+    class Conn:
+        remote_conn_pre = None
+
+    caplog.set_level("INFO")
+    ios._log_negotiated(Conn())
+    assert "sw1 ssh negotiated: unavailable" in caplog.text
 
 
 def test_sw1_show_version(cfg, fake_connect, ssh_calls):

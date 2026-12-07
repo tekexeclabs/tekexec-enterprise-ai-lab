@@ -3,6 +3,11 @@
 Fact (verified on mon1): the key must be sent as form field `key` in the POST body, with
 `type` in the URL query string. The X-PAN-KEY header returned HTTP 400 on PAN-OS 9.1.
 The version reply also contains the serial number: only model and sw-version are read.
+
+Fact (mon1 log, Dec 2026): `type=op` returned HTTP 400 "Illegal parameter [request]" while
+`cmd` was the malformed XML `<show><system><info></system></show>` (`<info>` never closed).
+PAN-OS 9.1 documents 400 as "an illegal parameter value is used". `cmd` must be well-formed XML
+mirroring the CLI command tree; tests/test_collectors.py checks this.
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ from .common import CollectorError, classify, http_client, read_secret
 
 log = logging.getLogger(__name__)
 
-CMD_SYSTEM_INFO = "<show><system><info></system></show>"
+CMD_SYSTEM_INFO = "<show><system><info></info></system></show>"
 
 
 def _url(cfg: dict[str, Any]) -> str:

@@ -14,6 +14,7 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
+from defusedxml import ElementTree as SafeET
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -113,7 +114,13 @@ class FakeLab:
             if kind == "version":
                 return httpx.Response(200, content=fixture_bytes("fw1_version.xml"))
             if kind == "op":
-                assert form.get("cmd") == ["<show><system><info></system></show>"]
+                # Like PAN-OS 9.1: a malformed cmd is rejected with HTTP 400 (mon1, Dec 2026).
+                cmd = form.get("cmd", [""])[0]
+                try:
+                    SafeET.fromstring(cmd)
+                except Exception:
+                    return httpx.Response(400, content=fixture_bytes("fw1_op_bad_cmd.xml"))
+                assert cmd == "<show><system><info></info></system></show>"
                 return httpx.Response(200, content=fixture_bytes("fw1_system_info.xml"))
 
         if host == "10.20.10.20":

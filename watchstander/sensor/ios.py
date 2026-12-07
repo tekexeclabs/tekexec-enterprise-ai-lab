@@ -1,8 +1,9 @@
 """SW1: Cisco IOS over SSH with Netmiko (read-only, privilege-5 user).
 
-SW1 runs IOS 15.0(2)SE10a and offers only legacy SSH: kex diffie-hellman-group14-sha1,
-host key ssh-rsa, cipher aes256-cbc. paramiko 4.x supports all three by default; paramiko
-5.x removed the first two, hence the `paramiko>=4,<5` pin (SW1-only reason, see README).
+SW1 runs IOS 15.0(2)SE10a and needs legacy SSH. OpenSSH on mon1 needed
++diffie-hellman-group14-sha1, +ssh-rsa and +aes256-cbc to connect; paramiko 4 negotiated
+ssh-rsa and aes128-cbc. paramiko 5.x removed group14-sha1 and ssh-rsa, hence the
+`paramiko>=4,<5` pin (SW1 only; see docs/decisions/0001-pin-paramiko-4.md).
 SW1 is the only SSH device, so the legacy algorithms are only ever negotiated with SW1.
 
 Only the model and version are extracted from `show version`; serial lines are never output.
@@ -33,16 +34,14 @@ def parse_show_version(text: str) -> tuple[str, str]:
 
 
 def _log_negotiated(conn: Any) -> None:
-    """Log the SSH algorithms actually negotiated (verifies the legacy set works on SW1)."""
+    """Log the negotiated host key and cipher (verifies the legacy set works on SW1).
+
+    No kex: paramiko 4.x keeps no record of it after the handshake (`_parse_newkeys` sets
+    `Transport.kex_engine` to None), so it would always print "-".
+    """
     try:
         t = conn.remote_conn_pre.get_transport()
-        kex = getattr(t.kex_engine, "name", "-")
-        log.info(
-            "sw1 ssh negotiated: kex=%s hostkey=%s cipher=%s",
-            kex,
-            t.host_key_type,
-            t.local_cipher,
-        )
+        log.info("sw1 ssh negotiated: hostkey=%s cipher=%s", t.host_key_type, t.local_cipher)
     except Exception:
         log.info("sw1 ssh negotiated: unavailable")
 

@@ -8,9 +8,9 @@ dependencies = [
     "defusedxml>=0.7.1",
     "httpx>=0.28",
     "netmiko>=4.8,<5",
-    # SW1-only constraint: SW1 (IOS 15.0(2)SE10a) offers only diffie-hellman-group14-sha1,
-    # ssh-rsa host keys and aes256-cbc. paramiko 5.x removed the first two entirely.
-    # Guarded by tests/test_ssh_algos.py. ADR to follow.
+    # SW1-only constraint: SW1 (IOS 15.0(2)SE10a) needs legacy SSH (OpenSSH on mon1 needed
+    # +diffie-hellman-group14-sha1, +ssh-rsa, +aes256-cbc). paramiko 5.x removed the first two.
+    # Guarded by tests/test_ssh_algos.py. See docs/decisions/0001-pin-paramiko-4.md.
     "paramiko>=4,<5",
 ]
 
