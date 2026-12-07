@@ -1,0 +1,77 @@
+name: watchstander-ci
+
+on:
+  pull_request:
+    paths:
+      - "watchstander/**"
+      - ".github/workflows/watchstander-ci.yml"
+
+# Least privilege: read-only by default; jobs add only what they need.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ruff + pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: watchstander
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          python-version: "3.13"
+          cache-dependency-glob: watchstander/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+
+  audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: watchstander
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          python-version: "3.13"
+          enable-cache: false
+      - run: uv export --frozen --no-emit-project --format requirements-txt -o requirements.audit.txt
+      # Risk acceptance: PYSEC-2026-2858 (CVE-2026-44405 / GHSA-r374-rxx8-8654), paramiko 4.x
+      # allows SHA-1 RSA signatures, which SW1 requires. Fixed only in paramiko 5.0.0, which
+      # removes ssh-rsa. See watchstander/docs/decisions/0001-pin-paramiko-4.md.
+      # Review by 2027-03-31. Ignore this ID only: any other finding fails CI.
+      - run: >-
+          uvx pip-audit==2.10.1
+          -r requirements.audit.txt --require-hashes --disable-pip --strict
+          --ignore-vuln PYSEC-2026-2858
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action lists the PR's commits via the API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # tekexeclabs is a personal (User) account: no GITLEAKS_LICENSE needed.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
