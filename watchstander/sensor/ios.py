@@ -33,16 +33,14 @@ def parse_show_version(text: str) -> tuple[str, str]:
 
 
 def _log_negotiated(conn: Any) -> None:
-    """Log the SSH algorithms actually negotiated (verifies the legacy set works on SW1)."""
+    """Log the negotiated host key and cipher (verifies the legacy set works on SW1).
+
+    No kex: paramiko 4.x keeps no record of it after the handshake (`_parse_newkeys` sets
+    `Transport.kex_engine` to None), so it would always print "-".
+    """
     try:
         t = conn.remote_conn_pre.get_transport()
-        kex = getattr(t.kex_engine, "name", "-")
-        log.info(
-            "sw1 ssh negotiated: kex=%s hostkey=%s cipher=%s",
-            kex,
-            t.host_key_type,
-            t.local_cipher,
-        )
+        log.info("sw1 ssh negotiated: hostkey=%s cipher=%s", t.host_key_type, t.local_cipher)
     except Exception:
         log.info("sw1 ssh negotiated: unavailable")
 

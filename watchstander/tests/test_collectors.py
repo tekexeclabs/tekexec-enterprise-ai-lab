@@ -111,6 +111,34 @@ def test_fw1_diagnostic_never_raises(cfg, fake_lab, caplog):
     assert "request failed (timeout)" in caplog.text
 
 
+def test_sw1_negotiated_log_line(caplog):
+    class FakeTransport:
+        kex_engine = None  # what paramiko 4.x leaves after the handshake
+        host_key_type = "ssh-rsa"
+        local_cipher = "aes128-cbc"
+
+    class FakeClient:
+        def get_transport(self):
+            return FakeTransport()
+
+    class Conn:
+        remote_conn_pre = FakeClient()
+
+    caplog.set_level("INFO")
+    ios._log_negotiated(Conn())
+    assert "sw1 ssh negotiated: hostkey=ssh-rsa cipher=aes128-cbc" in caplog.text
+    assert "kex=" not in caplog.text
+
+
+def test_sw1_negotiated_log_unavailable(caplog):
+    class Conn:
+        remote_conn_pre = None
+
+    caplog.set_level("INFO")
+    ios._log_negotiated(Conn())
+    assert "sw1 ssh negotiated: unavailable" in caplog.text
+
+
 def test_sw1_show_version(cfg, fake_connect, ssh_calls):
     assert ios.collect(cfg["sw1"], 10, fake_connect) == ("WS-C2960G-24TC-L", "IOS 15.0(2)SE10a")
     connect = ssh_calls[0]["connect"]

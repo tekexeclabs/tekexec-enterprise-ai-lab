@@ -54,8 +54,9 @@ addresses are in some replies; they are never printed, logged or stored (enforce
 - **Must check:** whether mon1 can download from PyPI and clone from GitHub through FW1. mon1's
   internet egress is limited to the App-IDs dns, web-browsing, ssl and apt-get. Use Option B
   below if either is blocked.
-- **Must check:** the first real run on mon1. Confirm the `sw1 ssh negotiated:` log line shows
-  `kex=diffie-hellman-group14-sha1 hostkey=ssh-rsa cipher=aes256-cbc` (or stronger).
+- **Must check:** each run on mon1 logs `sw1 ssh negotiated: hostkey=... cipher=...`. The first
+  run showed `hostkey=ssh-rsa cipher=aes128-cbc`. The kex is not logged: paramiko 4.x does not
+  keep it after the handshake.
 
 ## Install on mon1
 
