@@ -119,7 +119,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
-it installed with paramiko 4.0.0 and netmiko 4.8.0. It has not yet been run on mon1.
+it installed with paramiko 4.0.0 and netmiko 4.8.0. It has been run on mon1 (M1 hello inventory, 2026-12-06).
 
 ## Configure
 
