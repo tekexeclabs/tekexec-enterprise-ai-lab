@@ -16,3 +16,11 @@ This file is public. Keep it free of credentials, usernames, keys and serial num
 7. **Label facts vs assumptions** in docs and PRs: a fact was verified (say how and when);
    anything else is an assumption or "Must check".
 8. **Minimum Viable Complexity.** Add a dependency or abstraction only when a task needs it.
+9. **Risk classes** (from the master instructions §7.4). State the class of every change in the PR.
+   - **R1:** styling, docs, small refactors.
+   - **R2:** new or changed endpoint, connector, parser or UI flow. The PR needs an ownership
+     note: what, why, where, how it runs, what it talks to, failure modes, how to see failures in
+     logs, tests, rollback.
+   - **R3:** auth, authorization, DB grants, secrets, redaction, action executor, anything that
+     changes a device, firewall rules, Terraform. The PR needs an ownership note, 3 explain-back
+     questions, and a tested rollback.
