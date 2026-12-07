@@ -1,0 +1,131 @@
+<response status="success" code="19"><result total-count="1" count="1">
+<config version="9.1.0" urldb="paloaltonetworks">
+  <mgt-config>
+    <users>
+      <entry name="alice-wsfake">
+        <phash>$1$WSFAKEsa$WSFAKEphashAliceAbCdEfGh</phash>
+        <permissions><role-based><superreader>yes</superreader></role-based></permissions>
+      </entry>
+      <entry name="bob-wsfake">
+        <phash>$5$WSFAKEsalt$WSFAKEphashBobAbCdEfGhIjKlMn</phash>
+        <public-key>c3NoLXJzYSBBQUFBQjNOemFDMXljMkVBQUFBREFRQUJBQUFCQVFXU0ZBS0VXU0ZBS0VXU0ZBS0U=</public-key>
+        <permissions><role-based><superuser>yes</superuser></role-based></permissions>
+      </entry>
+    </users>
+  </mgt-config>
+  <shared>
+    <certificate>
+      <entry name="wsfake-cert">
+        <common-name>fw1.home.wsfake.example</common-name>
+        <private-key>-----BEGIN RSA PRIVATE KEY-----
+WSFAKEMIIEowIBAAKCAQEAWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKE
+WSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKE
+-----END RSA PRIVATE KEY-----</private-key>
+      </entry>
+    </certificate>
+    <log-settings>
+      <snmptrap>
+        <entry name="wsfake-trap"><version><v2c><server><entry name="mgr"><manager>192.168.50.30</manager><community>WSFAKE-snmp-community</community></entry></server></v2c></version></entry>
+      </snmptrap>
+      <profiles>
+        <entry name="default"><match-list><entry name="all-traffic"><log-type>traffic</log-type><filter>All Logs</filter></entry></match-list></entry>
+      </profiles>
+    </log-settings>
+  </shared>
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig>
+        <system>
+          <hostname>fw1</hostname>
+          <dns-setting><servers><primary>198.51.100.53</primary></servers></dns-setting>
+          <snmp-setting><access-setting><version><v2c><snmp-community-string>WSFAKE-community-v2c</snmp-community-string></v2c></version></access-setting></snmp-setting>
+        </system>
+      </deviceconfig>
+      <network>
+        <interface>
+          <ethernet>
+            <entry name="ethernet1/1">
+              <layer3>
+                <ip><entry name="192.168.50.2/24"/></ip>
+                <pppoe><authentication><password>-AQ==WSFAKEpppoePasswordEncrypted=</password></authentication></pppoe>
+                <interface-management-profile>ping-only</interface-management-profile>
+              </layer3>
+              <comment>WSFAKE uplink to home router, ask bob-wsfake</comment>
+            </entry>
+            <entry name="ethernet1/2">
+              <layer3>
+                <ip><entry name="10.20.10.1/24"/></ip>
+                <mac-address>00:00:5e:00:53:02</mac-address>
+                <x-unknown-blob>-----BEGIN PRIVATE KEY-----WSFAKEinlinekeymaterialWSFAKE-----END PRIVATE KEY-----</x-unknown-blob>
+                <interface-management-profile>mgmt-lab</interface-management-profile>
+              </layer3>
+            </entry>
+          </ethernet>
+        </interface>
+        <ike>
+          <gateway>
+            <entry name="wsfake-vpn">
+              <authentication><pre-shared-key><key>-AQ==WSFAKEpreSharedKeyEncrypted=</key></pre-shared-key></authentication>
+              <peer-address><ip>203.0.113.10</ip></peer-address>
+            </entry>
+          </gateway>
+        </ike>
+        <profiles>
+          <interface-management-profile>
+            <entry name="ping-only"><ping>yes</ping></entry>
+            <entry name="mgmt-lab">
+              <https>yes</https><ssh>yes</ssh>
+              <permitted-ip><entry name="10.20.20.50"/><entry name="192.168.50.20"/></permitted-ip>
+            </entry>
+          </interface-management-profile>
+        </profiles>
+      </network>
+      <vsys>
+        <entry name="vsys1">
+          <zone>
+            <entry name="untrust"><network><layer3><member>ethernet1/1</member></layer3></network></entry>
+            <entry name="trust"><network><layer3><member>ethernet1/2</member></layer3></network></entry>
+          </zone>
+          <address>
+            <entry name="home-nas"><ip-netmask>192.168.50.40/32</ip-netmask></entry>
+          </address>
+          <rulebase>
+            <security>
+              <rules>
+                <entry name="allow-lab-out" uuid="0b7e2a59-1c3d-4e0c-9d2b-3f1c6a7e8d90">
+                  <from><member>trust</member></from>
+                  <to><member>untrust</member></to>
+                  <source><member>10.20.10.0/24</member></source>
+                  <destination><member>198.51.100.7</member><member>192.168.50.10</member></destination>
+                  <source-user><member>bob-wsfake</member><member>any</member></source-user>
+                  <application><member>ssl</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                  <log-setting>default</log-setting>
+                  <description>WSFAKE free text naming alice-wsfake</description>
+                </entry>
+              </rules>
+            </security>
+            <nat>
+              <rules>
+                <entry name="lab-snat" uuid="5f0c8d21-7a4b-4c3e-8f1a-2b9d6e0c4a71">
+                  <from><member>trust</member></from>
+                  <to><member>untrust</member></to>
+                  <source><member>10.20.0.0/16</member></source>
+                  <destination><member>any</member></destination>
+                  <source-translation><dynamic-ip-and-port><interface-address><interface>ethernet1/1</interface><ip>192.168.50.2/24</ip></interface-address></dynamic-ip-and-port></source-translation>
+                </entry>
+              </rules>
+            </nat>
+          </rulebase>
+          <log-settings>
+            <profiles>
+              <entry name="default"><match-list><entry name="traffic-all"><log-type>traffic</log-type><filter>All Logs</filter></entry></match-list></entry>
+            </profiles>
+          </log-settings>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>
+</result></response>

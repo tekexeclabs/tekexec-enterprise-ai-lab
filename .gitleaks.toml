@@ -1,0 +1,16 @@
+# gitleaks config for this repo: the default rules plus ONE narrow allowlist.
+#
+# Watchstander's redaction tests (SEN-07) need secret-shaped synthetic values in
+# watchstander/tests/. Every planted value contains the marker WSFAKE, and only findings
+# whose matched text contains WSFAKE are allowed. Approved by both builders in the SEN-02/07
+# plan (2026-12-07). Widening this allowlist is an R3 change.
+
+title = "tekexec-enterprise-ai-lab"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic watchstander test secrets (marker WSFAKE)"
+regexTarget = "match"
+regexes = ['''WSFAKE''']
