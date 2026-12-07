@@ -1,0 +1,3 @@
+<!-- Reconstructed from the mon1 diagnostic log line (status, code and msg match it exactly);
+     the exact element layout of the real reply was not recorded. -->
+<response status="error" code="400"><result><msg>Illegal parameter [request]</msg></result></response>

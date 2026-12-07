@@ -20,7 +20,7 @@ SRV1 Proxmox  Proxmox VE (node srv1, online)  9.3.1                           ok
 
 | Device | Address (from sensor.toml) | Protocol | Calls | Secret file on mon1 |
 | --- | --- | --- | --- | --- |
-| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info>` | `/etc/watchstander/fw1.key` |
+| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info></info></system></show>` (key and cmd in body) | `/etc/watchstander/fw1.key` |
 | SW1 IOS 15.0(2)SE10a | 10.20.10.2:22 | SSH (Netmiko `cisco_ios`) | `show version` as a privilege-5 user | `/etc/watchstander/sw1.password` |
 | SRV1 iDRAC8 2.86.86.86 | 10.20.10.20:443 | HTTPS Redfish | `GET /redfish/v1/Managers/iDRAC.Embedded.1`, `GET /redfish/v1/Systems/System.Embedded.1` | `/etc/watchstander/idrac.netrc` |
 | SRV1 Proxmox VE 9.3.1 | 10.20.10.21:8006 | HTTPS API | `GET /api2/json/version`, `GET /api2/json/nodes` | `/etc/watchstander/pve-api.header` |
@@ -43,6 +43,9 @@ addresses are in some replies; they are never printed, logged or stored (enforce
   header returned HTTP 400 on PAN-OS 9.1.
 - `type=op` `show system info` returned an empty reply from the terminal. The sensor logs its
   HTTP status and PAN-OS status/code/msg to stderr for debugging; it never affects the table.
+- On mon1 the diagnostic logged `http=400 panos_status=error panos_code=400
+  msg=Illegal parameter [request]`. Cause: the `cmd` XML was malformed (`<info>` was never
+  closed). Fixed in the SEN-01 follow-up; the fix is not yet re-run on mon1.
 - paramiko 5.x removed `diffie-hellman-group14-sha1` and `ssh-rsa`; paramiko 4.0 implements and
   offers both, plus `aes256-cbc` (checked against the installed packages on Dec 6, 2026).
 
