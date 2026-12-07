@@ -181,11 +181,13 @@ auth and command. SW1 does several of these, so the hard cap per device for the 
 - **TLS verification is off** for FW1, the iDRAC and Proxmox (self-signed certificates).
   Certificate pinning is planned.
 - **SW1's SSH host key is not checked** (Netmiko accepts any key). Host key pinning is planned.
-- **paramiko is pinned to `>=4,<5` for SW1 only.** SW1 offers only
-  `diffie-hellman-group14-sha1`, `ssh-rsa` and `aes256-cbc`; paramiko 5.x removed the first two.
-  SW1 is the only SSH device, so the legacy algorithms are only negotiated with SW1. The pin
-  means we miss fixes released only in paramiko 5.x. `tests/test_ssh_algos.py` fails if an
-  upgrade drops the algorithms. An ADR will record this decision.
+- **paramiko is pinned to `>=4,<5` for SW1 only.** SW1 needs legacy SSH: OpenSSH on mon1
+  needed `+diffie-hellman-group14-sha1`, `+ssh-rsa` and `+aes256-cbc` to connect. paramiko 5.x
+  removed the first two. SW1 is the only SSH device, so the legacy algorithms are only
+  negotiated with SW1. The pin means we miss fixes released only in paramiko 5.x, and CI
+  accepts CVE-2026-44405 (SHA-1 RSA) until 2027-03-31. `tests/test_ssh_algos.py` fails if an
+  upgrade drops the algorithms. See
+  [ADR 0001](docs/decisions/0001-pin-paramiko-4.md).
 - No history: `last_seen` covers this run only.
 
 ## Development (laptop)
