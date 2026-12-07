@@ -1,7 +1,7 @@
 [project]
 name = "watchstander-sensor"
-version = "0.1.0"
-description = "TEK EXEC Watchstander sensor: read-only lab inventory (SEN-01 hello inventory)"
+version = "0.2.0"
+description = "TEK EXEC Watchstander sensor: read-only lab inventory and redacted FW1 snapshots"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

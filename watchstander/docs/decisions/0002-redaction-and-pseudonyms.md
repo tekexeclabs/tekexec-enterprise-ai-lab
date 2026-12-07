@@ -1,0 +1,107 @@
+# ADR 0002: Redaction before storage, and keyed pseudonyms (SEN-07)
+
+- **Status:** Accepted
+- **Date:** 2026-12-07
+- **Deciders:** both builders (plan approved 2026-12-07)
+- **Risk class:** R3 (redaction, secrets)
+
+## Context
+
+SEN-02 collects FW1's (PAN-OS 9.1.15-h1) system info, running config and config log through a
+read-only superreader API key. These replies hold password hashes (`phash`), encrypted
+secrets, pre-shared keys, SNMP communities, certificate private keys, serial numbers, MACs,
+usernames, and the home-network addresses behind FW1's untrust side. CLAUDE.md rules 2 and 3
+forbid storing or printing any of these. We need history of the config without its secrets.
+
+## Decision
+
+**1. Raw data never reaches disk.** Replies are parsed in memory (defusedxml) and redacted
+in place. No temporary files hold raw data. Core dumps are disabled (`RLIMIT_CORE=0`) and the
+umask is 077. Exceptions are reported as short classes, never as text.
+
+**2. Deny by default, three layers** (`sensor/redaction/engine.py`):
+
+1. *Path allowlist* (`panos_rules.py`), scoped to what Watchstander uses (FR-061): security
+   rules, NAT, interfaces, zones, admins, management profiles, log forwarding; plus listed
+   system-info fields and config-log fields (time, admin, path, result).
+   - Inside the allowlist: secret tags (`phash`, `password`, `key`, `pre-shared-key`,
+     `community`, `private-key`, `public-key`, `serial`, `mac-address`, ...) are replaced
+     whole. Free text (`description`, `comment`, log `cmd`, `before/after-change-detail`)
+     is replaced.
+   - Outside the allowlist, anything is **unrecognised**: it becomes
+     `[REDACTED:unrecognised]` and its tag path (never a value) is counted in `manifest.json`.
+2. *Value rules* on every kept value: PEM blocks, `-AQ==` encrypted values, crypt hashes,
+   MACs, UUIDs, serial-like numbers and long base64/hex blobs are redacted. IP addresses are
+   classified:
+   - FW1 untrust interface addresses (learned from the zones in `untrust_zones`) become
+     `[UNTRUST-IP]`.
+   - Addresses in `home_networks` (sensor.toml, real values only on mon1) become `[HOME-NET]`.
+   - Any other address outside private, CGNAT, loopback and link-local ranges becomes
+     `[PUBLIC-IP]`.
+   - Lab addresses (10.20.0.0/16) and netmasks are kept.
+3. *Final check* on each serialised output. It uses the same detectors, plus every sensitive
+   value seen during redaction. One hit means **nothing is written**: exit 3,
+   `redaction-failed (detector=<name>)`. The value itself is never logged.
+
+**3. Usernames are pseudonymised with a key.**
+- The pseudonym is `user-` plus the first 12 hex characters of
+  HMAC-SHA256(key, `"user\0" + name`).
+- The key is 32 random bytes in `/etc/watchstander/pseudonym.key` (root, 0600), created once
+  on mon1 with `openssl rand -hex 32`.
+- The same name gives the same pseudonym across runs and across config and log. No mapping is
+  stored, and the repo holds only synthetic names.
+- Without the key, a guessed name cannot be confirmed. Changing the key changes every
+  pseudonym.
+- Usernames are pseudonymised in: admin accounts, security-rule `source-user`, config-log
+  `admin`, and usernames inside config-log `path`.
+
+**4. Storage.**
+- `/var/lib/watchstander/fw1/`, a directory owned by root with mode 0700; files are 0600.
+- Only the latest snapshot is kept. Each file is written atomically (O_EXCL temp file, fsync,
+  rename), with the manifest last.
+- All-or-nothing: any failure keeps the previous snapshot.
+
+**5. Test data.**
+- Synthetic fixtures only, with every planted secret marked `WSFAKE`. The repo-root
+  `.gitleaks.toml` allowlists only matches containing `WSFAKE`.
+- A canary test asserts that no planted value appears in any output, stdout, stderr or the
+  logs.
+
+## Consequences
+
+- New PAN-OS fields are safe by default but invisible until someone adds them to the
+  allowlist. Adding a subtree is an R3 change with a fixture and a canary.
+- `[REDACTED:unrecognised]` counts in the manifest show what is being dropped.
+- The final check can stop a run because of a false positive, for example a 12-digit number
+  in a kept field. That is the safe direction; the fix is a rule change by PR.
+
+## Known limitations (not covered)
+
+- **Usernames inside names we keep** (for example a rule called `allow-bob-laptop`) are not
+  detected. Only the username fields listed above are pseudonymised. Rule, zone, interface
+  and profile names are kept as they are.
+- `[HOME-NET]` depends on `home_networks` being correct on mon1. The untrust address is also
+  learned from the config as a second layer, but an untrust address set by DHCP is not in the
+  config.
+- The pseudonym key is a secret like the others. If it leaks, someone holding the redacted
+  output can test guessed names. Changing the key fixes this for future snapshots only.
+
+## Assumptions and Must check
+
+- **Must check:** superreader can call `type=config action=show`, `type=log` and `type=op`
+  show commands. The 9.1 docs say only "read-only access ... (enables the XML API in a
+  read-only state)".
+- **Must check:** whether superreader output includes `phash` and `-AQ==` values. The engine
+  assumes it does.
+- **Assumption:** the config log reply layout (`result/job`, `result/job/status`,
+  `result/log/logs/entry`) and its field names. The 9.1 doc pages show neither.
+- **Assumption:** PAN-OS encrypted values start with `-AQ==`.
+- **Must check:** whether FW1's untrust address is static (learned) or set by DHCP (then only
+  `home_networks` catches it).
+- **Must check:** whether `/var/lib` on mon1 is included in backups or VM snapshots.
+
+## Revisit when
+
+- A new consumer needs a field outside the allowlist.
+- FW1 is upgraded beyond PAN-OS 9.1. Re-check the element layout and the log fields.
+- A false-positive `redaction-failed` happens on mon1.

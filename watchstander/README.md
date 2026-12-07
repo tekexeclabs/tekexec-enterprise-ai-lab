@@ -5,6 +5,11 @@ from lab devices. This first piece is task **SEN-01 "hello inventory"**, the mil
 one screen showing FW1, SW1, the SRV1 iDRAC and SRV1 Proxmox with model, software version,
 status and last-seen time.
 
+Version 0.2.0 adds **SEN-02 / SEN-07**: `python -m sensor.fw1_snapshot` collects FW1's system
+info, running config and config log, redacts them in memory, and stores only the redacted
+output, root-only, in `/var/lib/watchstander/fw1/`. See
+[ADR 0002](docs/decisions/0002-redaction-and-pseudonyms.md).
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -20,7 +25,7 @@ SRV1 Proxmox  Proxmox VE (node srv1, online)  9.3.1                           ok
 
 | Device | Address (from sensor.toml) | Protocol | Calls | Secret file on mon1 |
 | --- | --- | --- | --- | --- |
-| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); diagnostic `POST /api/?type=op` `<show><system><info></info></system></show>` (key and cmd in body) | `/etc/watchstander/fw1.key` |
+| FW1 PAN-OS 9.1 | 10.20.10.3:443 | HTTPS XML API | `POST /api/?type=version` (key in body); `POST /api/?type=op` `<show><system><info></info></system></show>` (key and cmd in body); snapshot only: `POST /api/?type=config&action=show`, `POST /api/?type=log&log-type=config&nlogs=N` then `type=log&action=get&job-id=ID` (never `action=finish`) | `/etc/watchstander/fw1.key` |
 | SW1 IOS 15.0(2)SE10a | 10.20.10.2:22 | SSH (Netmiko `cisco_ios`) | `show version` as a privilege-5 user | `/etc/watchstander/sw1.password` |
 | SRV1 iDRAC8 2.86.86.86 | 10.20.10.20:443 | HTTPS Redfish | `GET /redfish/v1/Managers/iDRAC.Embedded.1`, `GET /redfish/v1/Systems/System.Embedded.1` | `/etc/watchstander/idrac.netrc` |
 | SRV1 Proxmox VE 9.3.1 | 10.20.10.21:8006 | HTTPS API | `GET /api2/json/version`, `GET /api2/json/nodes` | `/etc/watchstander/pve-api.header` |
@@ -74,7 +79,7 @@ sudo apt-get install python3-venv      # Debian 13 ships Python 3.13
 
 ```sh
 cd watchstander
-uv build --wheel                      # dist/watchstander_sensor-0.1.0-py3-none-any.whl
+uv build --wheel                      # dist/watchstander_sensor-0.2.0-py3-none-any.whl
 uv export --no-dev --no-emit-project --format requirements-txt -o dist/requirements.txt
 cp sensor.example.toml dist/
 ```
@@ -88,7 +93,7 @@ Copy `dist/` to mon1 (for example as in Option B, step 3), then on mon1:
 ```sh
 sudo python3 -m venv /opt/watchstander/.venv
 sudo /opt/watchstander/.venv/bin/pip install --require-hashes -r /tmp/watchstander-dist/requirements.txt
-sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.1.0-py3-none-any.whl
+sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.2.0-py3-none-any.whl
 ```
 
 ### Option B (fallback): no internet needed on mon1
@@ -115,7 +120,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    sudo /opt/watchstander/.venv/bin/pip install --no-index --find-links /tmp/watchstander-dist/wheelhouse \
        --require-hashes -r /tmp/watchstander-dist/requirements.txt
    sudo /opt/watchstander/.venv/bin/pip install --no-index --no-deps \
-       /tmp/watchstander-dist/watchstander_sensor-0.1.0-py3-none-any.whl
+       /tmp/watchstander-dist/watchstander_sensor-0.2.0-py3-none-any.whl
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
@@ -141,6 +146,19 @@ whose `machine` equals the iDRAC host in sensor.toml; `pve-api.header` is one li
 `Authorization: PVEAPIToken=...`.
 
 See [sensor.example.toml](sensor.example.toml).
+
+### FW1 snapshot (SEN-02 / SEN-07), once on mon1
+
+```sh
+# Pseudonym key: 32 random bytes, hex, root-only. Never copy it off mon1.
+sudo sh -c 'umask 077 && openssl rand -hex 32 > /etc/watchstander/pseudonym.key'
+# Output directory: root-only. The sensor refuses to write anywhere else.
+sudo install -d -m 0700 -o root -g root /var/lib/watchstander /var/lib/watchstander/fw1
+sudoedit /etc/watchstander/sensor.toml   # add [snapshot] and the [fw1] snapshot keys
+```
+
+Set `home_networks` in `/etc/watchstander/sensor.toml` to the real home-network CIDRs behind
+FW1's untrust side. They go only in that file, never in the repo.
 
 ## Run
 
@@ -176,6 +194,29 @@ device shows `error (<class>)`, never the exception text:
 auth and command. SW1 does several of these, so the hard cap per device for the whole run is
 3 x timeout + 5 s (35 s by default). A device still running then is shown as `error (timeout)`.
 
+### FW1 snapshot
+
+```sh
+sudo /opt/watchstander/.venv/bin/python -m sensor.fw1_snapshot
+```
+
+The snapshot prints the output directory and the number of redactions per document. It
+never prints config content. Exit codes:
+- 0: ok
+- 1: collection or storage error (for example `auth`, `timeout`, `log-job-timeout`,
+  `output-dir-perms`)
+- 2: config error
+- 3: `redaction-failed`
+
+On any failure **nothing is written** and the previous snapshot stays.
+
+Files in `/var/lib/watchstander/fw1/` (all 0600):
+- `system-info.redacted.xml`
+- `running-config.redacted.xml`
+- `config-log.redacted.xml`
+- `manifest.json`: time, engine version, redaction counts, and tag paths of unrecognised
+  fields. It holds no values.
+
 ## Known limitations
 
 - **TLS verification is off** for FW1, the iDRAC and Proxmox (self-signed certificates).
@@ -189,6 +230,13 @@ auth and command. SW1 does several of these, so the hard cap per device for the 
   upgrade drops the algorithms. See
   [ADR 0001](docs/decisions/0001-pin-paramiko-4.md).
 - No history: `last_seen` covers this run only.
+- **FW1 snapshot:** usernames inside kept names (for example a rule called `allow-bob-laptop`)
+  are not pseudonymised. Only the snapshot's latest run is kept. Must check on mon1:
+  - superreader access to `type=config`, `type=log` and `type=op`
+  - the config log reply layout
+  - whether FW1's untrust address is static or set by DHCP
+
+  See ADR 0002.
 
 ## Development (laptop)
 
@@ -210,3 +258,14 @@ sudo rm -rf /opt/watchstander
 ```
 
 Keep `/etc/watchstander/` (the secret files belong to the lab, not to this package).
+
+To roll back 0.2.0 to 0.1.0 (rehearsed on the laptop on 2026-12-07 with `uv pip --reinstall` in a fresh venv; `pip --force-reinstall` on mon1 is untested):
+
+```sh
+sudo /opt/watchstander/.venv/bin/pip install --no-deps --force-reinstall \
+    /tmp/watchstander-dist/watchstander_sensor-0.1.0-py3-none-any.whl
+sudo rm -rf /var/lib/watchstander/fw1          # redacted snapshots only
+sudo rm -f /etc/watchstander/pseudonym.key     # optional; new key = new pseudonyms
+```
+
+0.1.0 has no `fw1_snapshot`. `hello_inventory` behaves the same in both versions.
