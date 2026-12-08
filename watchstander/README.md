@@ -10,6 +10,10 @@ info, running config and config log, redacts them in memory, and stores only the
 output, root-only, in `/var/lib/watchstander/fw1/`. See
 [ADR 0002](docs/decisions/0002-redaction-and-pseudonyms.md).
 
+Version 0.2.1 changes only diagnostics: when the final redaction check fails, it logs **where**
+each hit is (document, tag path, part, length, character classes), never the value.
+Redaction itself is unchanged.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -79,7 +83,7 @@ sudo apt-get install python3-venv      # Debian 13 ships Python 3.13
 
 ```sh
 cd watchstander
-uv build --wheel                      # dist/watchstander_sensor-0.2.0-py3-none-any.whl
+uv build --wheel                      # dist/watchstander_sensor-0.2.1-py3-none-any.whl
 uv export --no-dev --no-emit-project --format requirements-txt -o dist/requirements.txt
 cp sensor.example.toml dist/
 ```
@@ -93,7 +97,7 @@ Copy `dist/` to mon1 (for example as in Option B, step 3), then on mon1:
 ```sh
 sudo python3 -m venv /opt/watchstander/.venv
 sudo /opt/watchstander/.venv/bin/pip install --require-hashes -r /tmp/watchstander-dist/requirements.txt
-sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.2.0-py3-none-any.whl
+sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.2.1-py3-none-any.whl
 ```
 
 ### Option B (fallback): no internet needed on mon1
@@ -120,7 +124,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    sudo /opt/watchstander/.venv/bin/pip install --no-index --find-links /tmp/watchstander-dist/wheelhouse \
        --require-hashes -r /tmp/watchstander-dist/requirements.txt
    sudo /opt/watchstander/.venv/bin/pip install --no-index --no-deps \
-       /tmp/watchstander-dist/watchstander_sensor-0.2.0-py3-none-any.whl
+       /tmp/watchstander-dist/watchstander_sensor-0.2.1-py3-none-any.whl
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
@@ -210,6 +214,25 @@ never prints config content. Exit codes:
 
 On any failure **nothing is written** and the previous snapshot stays.
 
+On `redaction-failed`, one stderr line per hit (at most 20, then a count of the rest) says
+where the hit is, never what it is:
+
+```
+ERROR fw1 snapshot: redaction-failed (detector=blob); nothing written
+ERROR fw1 snapshot: hit 1/1: detector=blob document=manifest path=unrecognised/running-config part=key length=40 classes=lower,'/'
+```
+
+- `document`: `system-info`, `running-config`, `config-log` or `manifest`.
+- `path`: the XML tag path, or the JSON key path in the manifest. A tag name or key that is
+  itself part of a hit is shown as `<hit>`.
+- `part`: `attr:<name>` (an attribute value), `text`, `tail` (text after the element's end
+  tag), `tag-name`, `attr-name`, `key`, `value`, or `markup` (the match spans several parts).
+- `length` (pattern detectors only) and `classes` (`lower`, `upper`, `digits`, `space`,
+  `non-ascii`, and each punctuation character present). A `known-value` hit (a secret seen
+  during redaction that appears again) has no `length`: it would be the secret's length.
+- `encrypted` and `hash` match up to the next whitespace, so a value directly followed by an
+  end tag is reported as `part=markup`, with the end tags in its length and classes.
+
 Files in `/var/lib/watchstander/fw1/` (all 0600):
 - `system-info.redacted.xml`
 - `running-config.redacted.xml`
@@ -231,9 +254,10 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
   [ADR 0001](docs/decisions/0001-pin-paramiko-4.md).
 - No history: `last_seen` covers this run only.
 - **FW1 snapshot:** usernames inside kept names (for example a rule called `allow-bob-laptop`)
-  are not pseudonymised. Only the snapshot's latest run is kept. Must check on mon1:
-  - superreader access to `type=config`, `type=log` and `type=op`
-  - the config log reply layout
+  are not pseudonymised. Only the snapshot's latest run is kept. Superreader access to all
+  three calls is confirmed on mon1 (2026-12-08). Must check on mon1:
+  - the config log field names (the job layout returned 200 entries on mon1)
+  - what the 0.2.0 `redaction-failed (detector=blob)` hit is (run 0.2.1 to locate it)
   - whether FW1's untrust address is static or set by DHCP
 
   See ADR 0002.
@@ -258,6 +282,16 @@ sudo rm -rf /opt/watchstander
 ```
 
 Keep `/etc/watchstander/` (the secret files belong to the lab, not to this package).
+
+To roll back 0.2.1 to 0.2.0 (diagnostics only; rehearsed on the laptop on 2026-12-08 with
+`uv pip --reinstall` in a fresh venv; `pip --force-reinstall` on mon1 is untested):
+
+```sh
+sudo /opt/watchstander/.venv/bin/pip install --no-deps --force-reinstall \
+    /tmp/watchstander-dist/watchstander_sensor-0.2.0-py3-none-any.whl
+```
+
+Nothing else changes: same files, settings and output paths.
 
 To roll back 0.2.0 to 0.1.0 (rehearsed on the laptop on 2026-12-07 with `uv pip --reinstall` in a fresh venv; `pip --force-reinstall` on mon1 is untested):
 

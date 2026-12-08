@@ -36,6 +36,7 @@ from .redaction.panos_rules import CONFIG_LOG, RUNNING_CONFIG, SYSTEM_INFO
 from .store import write_snapshot
 
 log = logging.getLogger("sensor")
+MAX_HIT_LINES = 20  # redaction-failed location lines printed per run
 
 DEFAULT_OUTPUT_DIR = Path("/var/lib/watchstander/fw1")
 DEFAULT_PSEUDONYM_KEY = "/etc/watchstander/pseudonym.key"
@@ -137,10 +138,25 @@ def take_snapshot(
     files[MANIFEST] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
     # Final check after everything is redacted, so every sensitive value seen anywhere is known.
     # The manifest is checked without its sha256 digests (hex digests look like blobs).
-    for name, data in files.items():
-        if name != MANIFEST:
-            redactor.verify(data.decode("utf-8"))
-    redactor.verify(json.dumps({k: v for k, v in manifest.items() if k != "files"}))
+    # Every document is checked even after a failure, so all hits are reported at once.
+    hits = []
+    detector = None
+    checks = [
+        (name.removesuffix(".redacted.xml"), data.decode("utf-8"), "xml")
+        for name, data in files.items()
+        if name != MANIFEST
+    ]
+    checks.append(
+        ("manifest", json.dumps({k: v for k, v in manifest.items() if k != "files"}), "json")
+    )
+    for document, text, fmt in checks:
+        try:
+            redactor.verify(text, document, fmt)
+        except RedactionFailed as exc:
+            detector = detector or exc.detector
+            hits.extend(exc.hits)
+    if detector is not None:
+        raise RedactionFailed(detector, tuple(hits))
     return files
 
 
@@ -180,6 +196,10 @@ def main(
         files = take_snapshot(cfg, settings, http_transport, sleep, now)
     except RedactionFailed as exc:
         log.error("fw1 snapshot: redaction-failed (detector=%s); nothing written", exc.detector)
+        for i, hit in enumerate(exc.hits[:MAX_HIT_LINES], 1):
+            log.error("fw1 snapshot: hit %d/%d: %s", i, len(exc.hits), hit.describe())
+        if len(exc.hits) > MAX_HIT_LINES:
+            log.error("fw1 snapshot: %d more hit(s) not shown", len(exc.hits) - MAX_HIT_LINES)
         return 3
     except Exception as exc:
         log.error("fw1 snapshot: failed (%s); nothing written", classify(exc))

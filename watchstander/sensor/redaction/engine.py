@@ -12,9 +12,12 @@
    (FW1 untrust address -> [UNTRUST-IP], home networks -> [HOME-NET], public -> [PUBLIC-IP];
    private lab addresses such as 10.20.0.0/16 are kept).
 3. Final check (`verify`) on the serialised output with the same detectors plus every
-   sensitive value seen during redaction. One hit raises RedactionFailed: write nothing.
+   sensitive value seen during redaction. Any hit raises RedactionFailed: write nothing.
+   The exception carries every hit's location (document, tag path, part, length,
+   character classes; see locate.py), never the value or any part of it. Known-value hits
+   carry no length: it would be the length of a secret.
 
-Error messages never contain the matched value, only the detector name.
+Error messages never contain the matched value, only the detector name and its location.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ from dataclasses import dataclass, field
 from xml.etree.ElementTree import Element
 
 from ..common import CollectorError
+from .locate import Hit, char_classes, locate_all
 from .pseudonym import Pseudonymizer
 
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
@@ -112,15 +116,17 @@ DETECTORS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("serial", SERIAL_RE),
     ("blob", BLOB_RE),
 )
+KNOWN_VALUE = "known-value"  # detector name for sensitive literals seen during redaction
 MIN_LITERAL = 6  # shorter sensitive literals are not searched for (too many false hits)
 
 
 class RedactionFailed(CollectorError):
     """The final check found something sensitive in the output. Nothing may be written."""
 
-    def __init__(self, detector: str) -> None:
+    def __init__(self, detector: str, hits: tuple[Hit, ...] = ()) -> None:
         super().__init__("redaction-failed")
         self.detector = detector
+        self.hits = hits
 
 
 @dataclass(frozen=True)
@@ -397,11 +403,15 @@ class Redactor:
 
     # --- final check --------------------------------------------------------------------
 
-    def verify(self, text: str) -> None:
-        """Raise RedactionFailed if the serialised output still holds anything sensitive."""
+    def verify(self, text: str, document: str = "document", fmt: str = "xml") -> None:
+        """Raise RedactionFailed if the serialised output still holds anything sensitive.
+
+        Every hit is collected and located (fmt "xml" or "json"). `detector` on the exception
+        is the first hit in detector order: the patterns, then "ip", then "known-value".
+        """
+        spans: list[tuple[str, int, int]] = []
         for name, pattern in DETECTORS:
-            if pattern.search(text):
-                raise RedactionFailed(name)
+            spans.extend((name, m.start(), m.end()) for m in pattern.finditer(text))
         for regex in (IPV4_RE, IPV6_RE):
             for m in regex.finditer(text):
                 try:
@@ -409,7 +419,26 @@ class Redactor:
                 except ValueError:
                     continue
                 if self._classify(ip) is not None:
-                    raise RedactionFailed("ip")
-        for literal in self._sensitive:
-            if len(literal) >= MIN_LITERAL and literal in text:
-                raise RedactionFailed("known-value")
+                    spans.append(("ip", m.start(), m.end()))
+        for literal in sorted(self._sensitive):
+            if len(literal) < MIN_LITERAL:
+                continue
+            i = text.find(literal)
+            while i != -1:
+                spans.append((KNOWN_VALUE, i, i + len(literal)))
+                i = text.find(literal, i + 1)
+        if not spans:
+            return
+        places = locate_all(text, [(start, end) for _, start, end in spans], fmt)
+        hits = tuple(
+            Hit(
+                name,
+                document,
+                path,
+                part,
+                None if name == KNOWN_VALUE else end - start,
+                char_classes(text[start:end]),
+            )
+            for (name, start, end), (path, part) in zip(spans, places, strict=True)
+        )
+        raise RedactionFailed(spans[0][0], hits)
