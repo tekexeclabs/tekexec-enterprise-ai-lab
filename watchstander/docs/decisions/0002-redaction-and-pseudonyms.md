@@ -21,10 +21,22 @@ umask is 077. Exceptions are reported as short classes, never as text.
 
 **2. Deny by default, three layers** (`sensor/redaction/engine.py`):
 
-1. *Path allowlist* (`panos_rules.py`), scoped to what Watchstander uses (FR-061): security
-   rules, NAT, interfaces, zones, admins, management profiles, log forwarding; plus listed
-   system-info fields and config-log fields (time, admin, path, result).
-   - Inside the allowlist: secret tags (`phash`, `password`, `key`, `pre-shared-key`,
+1. *Secret-name rule, then path allowlist.*
+   - **Secret-name rule** (added after R3 review, explain-back Q1). Anywhere in the document,
+     an element or attribute whose name contains, case-insensitive, `secret`, `password`,
+     `passwd`, `key`, `psk`, `community`, `phash` or `private` is replaced whole with
+     `[REDACTED:secret-name]` and counted as `secret-name`. Its values are remembered for
+     the final check. It runs before the value rules, so a new
+     `<foo-secret>WsFake1</foo-secret>` in a kept subtree is caught even though its value
+     matches no value pattern. Tags in the exact secret-tag list below keep their own
+     label (`[REDACTED:password]`).
+   - **Exceptions:** none. No tag or attribute in the FR-061 subtrees matches these words
+     except real secrets. `SECRET_NAME_EXCEPTIONS` in `engine.py` is empty on purpose.
+     Adding a name there is an R3 change and must give the reason.
+   - **Path allowlist** (`panos_rules.py`), scoped to what Watchstander uses (FR-061):
+     security rules, NAT, interfaces, zones, admins, management profiles, log forwarding;
+     plus listed system-info fields and config-log fields (time, admin, path, result).
+   - Inside the allowlist: exact secret tags (`phash`, `password`, `key`, `pre-shared-key`,
      `community`, `private-key`, `public-key`, `serial`, `mac-address`, ...) are replaced
      whole. Free text (`description`, `comment`, log `cmd`, `before/after-change-detail`)
      is replaced.
@@ -70,13 +82,19 @@ umask is 077. Exceptions are reported as short classes, never as text.
 ## Consequences
 
 - New PAN-OS fields are safe by default but invisible until someone adds them to the
-  allowlist. Adding a subtree is an R3 change with a fixture and a canary.
+  allowlist. A new secret-named field inside a kept subtree is replaced by the
+  secret-name rule. Adding a subtree is an R3 change with a fixture and a canary.
 - `[REDACTED:unrecognised]` counts in the manifest show what is being dropped.
 - The final check can stop a run because of a false positive, for example a 12-digit number
   in a kept field. That is the safe direction; the fix is a rule change by PR.
 
 ## Known limitations (not covered)
 
+- **Secret fields whose names contain none of the secret words** (for example a new
+  `<token>` or `<otp-seed>`) inside a kept subtree are caught only if the value matches a
+  value rule. Add the word or the tag when such a field is found.
+- The secret-name rule can redact a field that is not secret (for example a future
+  `<keyword>` tag). That is the safe direction; the fix is an exception by PR.
 - **Usernames inside names we keep** (for example a rule called `allow-bob-laptop`) are not
   detected. Only the username fields listed above are pseudonymised. Rule, zone, interface
   and profile names are kept as they are.
