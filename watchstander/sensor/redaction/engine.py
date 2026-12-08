@@ -14,7 +14,8 @@
 3. Final check (`verify`) on the serialised output with the same detectors plus every
    sensitive value seen during redaction. Any hit raises RedactionFailed: write nothing.
    The exception carries every hit's location (document, tag path, part, length,
-   character classes; see locate.py), never the value or any part of it.
+   character classes; see locate.py), never the value or any part of it. Known-value hits
+   carry no length: it would be the length of a secret.
 
 Error messages never contain the matched value, only the detector name and its location.
 """
@@ -115,6 +116,7 @@ DETECTORS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("serial", SERIAL_RE),
     ("blob", BLOB_RE),
 )
+KNOWN_VALUE = "known-value"  # detector name for sensitive literals seen during redaction
 MIN_LITERAL = 6  # shorter sensitive literals are not searched for (too many false hits)
 
 
@@ -423,13 +425,20 @@ class Redactor:
                 continue
             i = text.find(literal)
             while i != -1:
-                spans.append(("known-value", i, i + len(literal)))
+                spans.append((KNOWN_VALUE, i, i + len(literal)))
                 i = text.find(literal, i + 1)
         if not spans:
             return
         places = locate_all(text, [(start, end) for _, start, end in spans], fmt)
         hits = tuple(
-            Hit(name, document, path, part, end - start, char_classes(text[start:end]))
+            Hit(
+                name,
+                document,
+                path,
+                part,
+                None if name == KNOWN_VALUE else end - start,
+                char_classes(text[start:end]),
+            )
             for (name, start, end), (path, part) in zip(spans, places, strict=True)
         )
         raise RedactionFailed(spans[0][0], hits)

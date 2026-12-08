@@ -107,7 +107,46 @@ def test_known_value_hit_is_located():
     with pytest.raises(RedactionFailed) as exc:
         r.verify(out, "doc")
     assert where(exc.value) == [("known-value", "doc/kept/n", "text")]
-    assert_no_value(exc.value.hits[0].describe(), "Hunter2wsfake")
+    (hit,) = exc.value.hits
+    assert hit.length is None and "length=" not in hit.describe()
+    assert hit.describe() == (
+        "detector=known-value document=doc path=doc/kept/n part=text classes=lower,upper,digits"
+    )
+    assert_no_value(hit.describe(), "Hunter2wsfake")
+
+
+@pytest.mark.parametrize(
+    ("value", "detector", "length"),
+    [
+        (BLOB, "blob", len(BLOB)),
+        ("-----BEGIN PRIVATE KEY-----", "pem", 27),
+        ("-AQ==WSFAKEenc", "encrypted", 14),
+        ("$6$salt$WSFAKEhash", "hash", 18),
+        ("00:00:5e:00:53:01", "mac", 17),
+        ("0b7e2a59-1c3d-4e0c-9d2b-3f1c6a7e8d90", "uuid", 36),
+        ("015351000099", "serial", 12),
+        ("198.51.100.7", "ip", 12),
+    ],
+)
+def test_pattern_detector_hits_keep_their_length(value, detector, length):
+    with pytest.raises(RedactionFailed) as exc:
+        # The trailing space ends the match: `encrypted` and `hash` use \S+ (see below).
+        Redactor(Pseudonymizer(KEY)).verify(f"<doc><a>{value} </a></doc>", "doc")
+    hit = exc.value.hits[0]
+    assert hit.detector == detector and hit.length == length
+    assert (hit.path, hit.part) == ("doc/a", "text")
+    assert f" length={length} " in hit.describe()
+
+
+def test_greedy_detectors_run_into_markup():
+    """Current behaviour: `encrypted` and `hash` match up to the next whitespace, so a value
+    followed by an end tag is reported as `markup` with the end tags in its length and
+    classes. Read such a line as "starts in this element"."""
+    with pytest.raises(RedactionFailed) as exc:
+        Redactor(Pseudonymizer(KEY)).verify("<doc><a>-AQ==WSFAKEenc</a></doc>", "doc")
+    hit = exc.value.hits[0]
+    assert (hit.detector, hit.path, hit.part, hit.length) == ("encrypted", "", "markup", 24)
+    assert "'<'" in hit.classes and "'>'" in hit.classes
 
 
 def test_json_location_never_names_the_matching_key():
@@ -338,6 +377,27 @@ def test_e2e_hit_lines_carry_no_value_canary(lab, snap_lab, capsys, caplog):
     assert "document=running-config" in logs and "part=tail" in logs
     assert_no_value(logs, BLOB)
     assert not [c for c in SNAPSHOT_CANARIES if c.lower() in logs.lower()]
+
+
+def test_e2e_known_value_line_has_no_length(lab, snap_lab, capsys, caplog):
+    """A secret reused as a rule name: the hit line locates it but gives no length."""
+    caplog.set_level("DEBUG")
+    secret = "WsFakeReuse9"
+    serve_config(
+        snap_lab,
+        '<entry name="allow-lab-out"',
+        f'<entry name="{secret}"><password>{secret}</password></entry><entry name="allow-lab-out"',
+    )
+    assert run(lab, snap_lab) == 3
+    captured = capsys.readouterr()
+    logs = "\n".join([captured.out, captured.err, caplog.text])
+    lines = [
+        line for line in logs.splitlines() if "detector=known-value" in line and ": hit " in line
+    ]
+    assert lines and all("length=" not in line for line in lines)
+    assert any("part=attr:name" in line and "document=running-config" in line for line in lines)
+    assert_no_value(logs, secret)
+    assert "wsfake" not in logs.lower()
 
 
 def test_e2e_hit_lines_are_capped(lab, snap_lab, capsys, caplog):

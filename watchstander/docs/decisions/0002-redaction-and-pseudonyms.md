@@ -59,8 +59,8 @@ umask is 077. Exceptions are reported as short classes, never as text.
      tag path or manifest key path, part (`attr:<name>`, `text`, `tail`, `tag-name`,
      `attr-name`, `key`, `value`, `markup`), length and character classes. No value, prefix
      or suffix is logged; a tag name or key that is itself part of a hit shows as `<hit>`.
-     The length of a `known-value` hit is the length of a secret; we accept this to locate
-     the failure.
+     `known-value` hits have no length, because it would be the length of a secret
+     (decided in review of PR #5, 2026-12-08). Pattern detectors keep it.
 
 **3. Usernames are pseudonymised with a key.**
 - The pseudonym is `user-` plus the first 12 hex characters of

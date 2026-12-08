@@ -227,9 +227,11 @@ ERROR fw1 snapshot: hit 1/1: detector=blob document=manifest path=unrecognised/r
   itself part of a hit is shown as `<hit>`.
 - `part`: `attr:<name>` (an attribute value), `text`, `tail` (text after the element's end
   tag), `tag-name`, `attr-name`, `key`, `value`, or `markup` (the match spans several parts).
-- `length` and `classes` (`lower`, `upper`, `digits`, `space`, `non-ascii`, and each
-  punctuation character present). For a `known-value` hit, `length` is the length of a
-  secret seen during redaction.
+- `length` (pattern detectors only) and `classes` (`lower`, `upper`, `digits`, `space`,
+  `non-ascii`, and each punctuation character present). A `known-value` hit (a secret seen
+  during redaction that appears again) has no `length`: it would be the secret's length.
+- `encrypted` and `hash` match up to the next whitespace, so a value directly followed by an
+  end tag is reported as `part=markup`, with the end tags in its length and classes.
 
 Files in `/var/lib/watchstander/fw1/` (all 0600):
 - `system-info.redacted.xml`

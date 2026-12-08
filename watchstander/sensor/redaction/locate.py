@@ -28,13 +28,14 @@ class Hit:
     document: str
     path: str
     part: str
-    length: int
+    length: int | None  # None for known-value hits: that length is a secret's length
     classes: str
 
     def describe(self) -> str:
+        length = "" if self.length is None else f" length={self.length}"
         return (
             f"detector={self.detector} document={self.document} path={self.path or '/'} "
-            f"part={self.part} length={self.length} classes={self.classes}"
+            f"part={self.part}{length} classes={self.classes}"
         )
 
 
