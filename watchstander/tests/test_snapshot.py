@@ -156,6 +156,8 @@ def test_snapshot_content(lab, snap_lab, out_dir):
     )
     assert "<public-key>[REDACTED:public-key]</public-key>" in cfg
     assert "<x-unknown-blob>[REDACTED:pem]</x-unknown-blob>" in cfg
+    assert "<foo-secret>[REDACTED:secret-name]</foo-secret>" in cfg
+    assert "<new-api-key>[REDACTED:secret-name]</new-api-key>" in cfg
     assert "<mac-address>[REDACTED:mac-address]</mac-address>" in cfg
     assert 'uuid="[REDACTED:uuid]"' in cfg
     assert "<comment>[REDACTED:free-text]</comment>" in cfg
@@ -183,6 +185,7 @@ def test_manifest(lab, snap_lab, out_dir):
     unrec = manifest["unrecognised"]["running-config"]
     assert "config/shared/certificate" in unrec and "config/devices/entry/deviceconfig" in unrec
     assert manifest["redactions"]["running-config"]["phash"] == 2
+    assert manifest["redactions"]["running-config"]["secret-name"] == 2
 
 
 def test_snapshot_is_deterministic(lab, snap_lab, out_dir):

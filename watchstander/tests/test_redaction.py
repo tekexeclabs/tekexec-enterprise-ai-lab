@@ -70,6 +70,52 @@ def test_secret_tag_with_children_is_replaced_whole():
     )
 
 
+@pytest.mark.parametrize(
+    ("tag", "value"), [("foo-secret", "WsFake1"), ("new-api-key", "short"), ("X-PSK", "wsf")]
+)
+def test_secret_name_rule_catches_unknown_tags_with_short_plain_values(tag, value):
+    """R3 review: a new secret-named element in a kept subtree whose value matches no value
+    pattern must still be redacted (layer 1 name rule, before the value rules)."""
+    r = redactor()
+    out = run(f"<doc><kept><entry><{tag}>{value}</{tag}></entry></kept></doc>", r)
+    assert f"<{tag}>[REDACTED:secret-name]</{tag}>" in out and value not in out
+    assert r.reports["t"].counts["secret-name"] == 1
+
+
+def test_secret_name_rule_replaces_children_and_attributes():
+    r = redactor()
+    xml = (
+        '<doc version="1" api-key="wsfakeA"><kept><entry name="e" Private-Token="wsfakeB">'
+        '<ike-passwd mode="x"><v>wsfakeC</v></ike-passwd><ok>kept</ok></entry></kept></doc>'
+    )
+    out = run(xml, r)
+    assert "wsfake" not in out and "<ok>kept</ok>" in out
+    assert 'api-key="[REDACTED:secret-name]"' in out
+    assert 'Private-Token="[REDACTED:secret-name]"' in out
+    assert "<ike-passwd>[REDACTED:secret-name]</ike-passwd>" in out
+
+
+def test_secret_name_rule_applies_outside_kept_subtrees():
+    r = redactor()
+    out = run("<doc><shared-secret>wsfake</shared-secret></doc>", r)
+    assert out == "<doc><shared-secret>[REDACTED:secret-name]</shared-secret></doc>"
+    assert not r.reports["t"].unrecognised
+
+
+def test_known_secret_tags_keep_their_own_label():
+    out = run("<doc><kept><password>wsfake-pw</password></kept></doc>")
+    assert "<password>[REDACTED:password]</password>" in out
+
+
+def test_secret_name_value_reused_elsewhere_fails_final_check():
+    r = redactor()
+    xml = "<doc><kept><foo-secret>Reused9wsf</foo-secret><name>Reused9wsf</name></kept></doc>"
+    out = ET.tostring(r.redact(SafeET.fromstring(xml), RULES), encoding="unicode")
+    with pytest.raises(RedactionFailed) as exc:
+        r.verify(out)
+    assert exc.value.detector == "known-value"
+
+
 @pytest.mark.parametrize("tag", ["description", "comment", "cmd"])
 def test_free_text_replaced(tag):
     out = run(f"<doc><kept><{tag}>call wsfake at home</{tag}></kept></doc>")

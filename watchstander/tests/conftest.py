@@ -49,6 +49,7 @@ HOME_NETWORK = "192.168.50.0/24"  # RFC 1918 "home" range behind FW1 untrust
 # (compared case-insensitively). "wsfake" covers every planted secret and username.
 SNAPSHOT_CANARIES = [
     "wsfake",
+    "short",  # plain value of <new-api-key> (secret-name rule)
     "192.168.50.",  # untrust address and home-network addresses
     "198.51.100.",  # public (documentation range)
     "203.0.113.",  # public (documentation range)

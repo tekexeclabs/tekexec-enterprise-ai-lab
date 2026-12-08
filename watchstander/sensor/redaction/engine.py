@@ -1,7 +1,10 @@
 """Redaction engine for device XML (SEN-07). Deny by default, three layers:
 
-1. Path rules (allowlist). A Ruleset names the subtrees Watchstander uses. Inside them:
-   secret tags (phash, password, key, ...) are replaced whole, free-text tags are replaced,
+1. Name rule, then path rules (allowlist). Anywhere in the document, an element or attribute
+   whose name contains a secret word (secret, password, key, psk, ...; see SECRET_NAME_RE)
+   is replaced whole, so a new `<foo-secret>` with a short plain value is never kept.
+   A Ruleset names the subtrees Watchstander uses. Inside them: known secret tags
+   (phash, serial, ...) are replaced whole, free-text tags are replaced,
    username fields are pseudonymised. Anything outside them is unrecognised: its values become
    [REDACTED:unrecognised] and its tag path (never a value) is counted for the manifest.
 2. Value rules, on every value that is kept: PEM blocks, PAN-OS encrypted values, crypt
@@ -54,6 +57,13 @@ SECRET_TAGS = frozenset(
         "uuid",
     }
 )
+SECRET_NAME = "[REDACTED:secret-name]"
+# Any element or attribute name containing one of these words (case-insensitive) is secret,
+# wherever it appears, even if it is not in SECRET_TAGS. Checked before the value rules.
+SECRET_NAME_RE = re.compile(r"secret|password|passwd|key|psk|community|phash|private", re.I)
+# Names that match SECRET_NAME_RE but are known not to be secret. Empty on purpose: no tag or
+# attribute in the FR-061 subtrees needs one. Adding a name here is an R3 change.
+SECRET_NAME_EXCEPTIONS: frozenset[str] = frozenset()
 FREE_TEXT_TAGS = frozenset({"description", "comment"})
 # source-user values that are PAN-OS keywords, not usernames.
 USER_KEYWORDS = frozenset({"any", "known-user", "unknown", "pre-logon"})
@@ -214,6 +224,8 @@ class Redactor:
         visit(root, root.tag)
 
     def _walk(self, el: Element, path: str, rules: Ruleset, in_keep: bool) -> None:
+        if el.tag not in SECRET_TAGS and self._secret_name_element(el):
+            return
         if in_keep or path in rules.keep_subtrees:
             self._kept(el, path, rules)
             return
@@ -222,6 +234,8 @@ class Redactor:
             self._report.unrecognised[path] += 1
             return
         for attr, value in list(el.attrib.items()):
+            if self._secret_name_attr(el, attr, value):
+                continue
             if (path, attr) in rules.keep_ancestor_attrs:
                 el.set(attr, self._value(value))
             else:
@@ -241,12 +255,16 @@ class Redactor:
                 self._replace(el, f"[REDACTED:{tag}]")
                 self._report.counts[tag] += 1
             return
+        if self._secret_name_element(el):
+            return
         if tag in FREE_TEXT_TAGS or path in rules.redact_text:
             if (el.text or "").strip() or len(el):
                 self._replace(el, FREE_TEXT)
                 self._report.counts["free-text"] += 1
             return
         for attr, value in list(el.attrib.items()):
+            if self._secret_name_attr(el, attr, value):
+                continue
             if (path, attr) in rules.user_attrs:
                 el.set(attr, self._user(value))
             else:
@@ -262,6 +280,30 @@ class Redactor:
             self._kept(child, f"{path}/{child.tag}", rules)
 
     @staticmethod
+    def _is_secret_name(name: str) -> bool:
+        return name not in SECRET_NAME_EXCEPTIONS and SECRET_NAME_RE.search(name) is not None
+
+    def _secret_name_element(self, el: Element) -> bool:
+        """Replace el whole if its name is secret-like. True if the name matched."""
+        if not self._is_secret_name(el.tag):
+            return False
+        if (el.text or "").strip() or len(el) or el.attrib:
+            self._remember_secret(el)
+            self._replace(el, SECRET_NAME)
+            self._report.counts["secret-name"] += 1
+        return True
+
+    def _secret_name_attr(self, el: Element, attr: str, value: str) -> bool:
+        """Replace one attribute if its name is secret-like. True if the name matched."""
+        if not self._is_secret_name(attr):
+            return False
+        if value.strip():
+            self._remember_tokens(value)
+            el.set(attr, SECRET_NAME)
+            self._report.counts["secret-name"] += 1
+        return True
+
+    @staticmethod
     def _replace(el: Element, text: str) -> None:
         tail = el.tail
         el.clear()
@@ -269,10 +311,13 @@ class Redactor:
         el.tail = tail
 
     def _remember_secret(self, el: Element) -> None:
-        for text in el.itertext():
-            for token in text.split():
-                if len(token) >= MIN_LITERAL:
-                    self._sensitive.add(token)
+        for value in [*el.itertext(), *(v for e in el.iter() for v in e.attrib.values())]:
+            self._remember_tokens(value)
+
+    def _remember_tokens(self, text: str) -> None:
+        for token in text.split():
+            if len(token) >= MIN_LITERAL:
+                self._sensitive.add(token)
 
     def _user(self, value: str) -> str:
         name = value.strip()

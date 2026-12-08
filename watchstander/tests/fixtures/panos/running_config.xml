@@ -56,6 +56,8 @@ WSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKE
               <layer3>
                 <ip><entry name="10.20.10.1/24"/></ip>
                 <mac-address>00:00:5e:00:53:02</mac-address>
+                <foo-secret>WsFake1</foo-secret>
+                <new-api-key>short</new-api-key>
                 <x-unknown-blob>-----BEGIN PRIVATE KEY-----WSFAKEinlinekeymaterialWSFAKE-----END PRIVATE KEY-----</x-unknown-blob>
                 <interface-management-profile>mgmt-lab</interface-management-profile>
               </layer3>
