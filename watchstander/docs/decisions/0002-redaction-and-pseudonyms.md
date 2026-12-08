@@ -54,6 +54,13 @@ umask is 077. Exceptions are reported as short classes, never as text.
 3. *Final check* on each serialised output. It uses the same detectors, plus every sensitive
    value seen during redaction. One hit means **nothing is written**: exit 3,
    `redaction-failed (detector=<name>)`. The value itself is never logged.
+   - *Failure location* (0.2.1, after the first mon1 run failed with `detector=blob`):
+     every hit in every document is logged on its own line (at most 20) with the document,
+     tag path or manifest key path, part (`attr:<name>`, `text`, `tail`, `tag-name`,
+     `attr-name`, `key`, `value`, `markup`), length and character classes. No value, prefix
+     or suffix is logged; a tag name or key that is itself part of a hit shows as `<hit>`.
+     The length of a `known-value` hit is the length of a secret; we accept this to locate
+     the failure.
 
 **3. Usernames are pseudonymised with a key.**
 - The pseudonym is `user-` plus the first 12 hex characters of
@@ -103,16 +110,26 @@ umask is 077. Exceptions are reported as short classes, never as text.
   config.
 - The pseudonym key is a secret like the others. If it leaks, someone holding the redacted
   output can test guessed names. Changing the key fixes this for future snapshots only.
+- **Content that reaches the final check without the value rules** (found 2026-12-08,
+  pinned by `tests/test_failure_location.py`, not changed yet): unrecognised tag paths in
+  `manifest.json`, tag names, attribute names, tail text inside kept subtrees, and
+  attributes of an empty free-text tag. The blob detector matches any run of 40 or more
+  letters, digits, `/` and `+` not touching `-`, `_` or `=`, for example
+  `config/devices/entry/vsys/entry/profiles` (exactly 40). Kept values that go through the
+  value rules are over-redacted instead (for example a 40-character rule name without
+  hyphens becomes `[REDACTED:blob]`).
 
 ## Assumptions and Must check
 
-- **Must check:** superreader can call `type=config action=show`, `type=log` and `type=op`
-  show commands. The 9.1 docs say only "read-only access ... (enables the XML API in a
-  read-only state)".
+- **Fact (mon1, 2026-12-08, 0.2.0 run against FW1 PAN-OS 9.1.15-h1):** superreader can
+  call `type=op` (system info), `type=config action=show` and `type=log` (200 config-log
+  entries). The run collected all three, then stopped at the final check with
+  `redaction-failed (detector=blob)` and wrote nothing.
 - **Must check:** whether superreader output includes `phash` and `-AQ==` values. The engine
   assumes it does.
 - **Assumption:** the config log reply layout (`result/job`, `result/job/status`,
-  `result/log/logs/entry`) and its field names. The 9.1 doc pages show neither.
+  `result/log/logs/entry`) and its field names. The 9.1 doc pages show neither. The mon1 run
+  on 2026-12-08 found 200 entries at this layout; the field names are still unverified.
 - **Assumption:** PAN-OS encrypted values start with `-AQ==`.
 - **Must check:** whether FW1's untrust address is static (learned) or set by DHCP (then only
   `home_networks` catches it).
