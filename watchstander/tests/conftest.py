@@ -6,6 +6,7 @@ Nothing here talks to a network. All secrets and identifiers are fake canary val
 from __future__ import annotations
 
 import base64
+import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -41,6 +42,24 @@ IDENTIFIERS = [
     "FA:KE:FI:NG:ER",
 ]
 
+# SEN-02/07 snapshot fixtures (tests/fixtures/panos/). No literal key in the repo: derived.
+PSEUDONYM_KEY_HEX = hashlib.sha256(b"WSFAKE-pseudonym-key").hexdigest()
+HOME_NETWORK = "192.168.50.0/24"  # RFC 1918 "home" range behind FW1 untrust
+# Every planted value that must never appear in redacted output, stdout or stderr
+# (compared case-insensitively). "wsfake" covers every planted secret and username.
+SNAPSHOT_CANARIES = [
+    "wsfake",
+    "short",  # plain value of <new-api-key> (secret-name rule)
+    "192.168.50.",  # untrust address and home-network addresses
+    "198.51.100.",  # public (documentation range)
+    "203.0.113.",  # public (documentation range)
+    "015351000099",  # serial
+    "00:00:5e:00:53",  # MACs
+    "0b7e2a59-1c3d",  # rule UUIDs
+    "5f0c8d21-7a4b",
+    "7012345678901234567",  # log ids
+]
+
 FIXED_NOW = datetime(2026, 12, 6, 17, 30, 12, tzinfo=timezone(timedelta(hours=-5), "EST"))
 
 
@@ -64,12 +83,17 @@ def lab(tmp_path: Path) -> Path:
         f"machine 10.20.10.20 login {IDRAC_USER} password {IDRAC_PASSWORD}\n",
     )
     header = _write_secret(tmp_path / "pve-api.header", f"Authorization: {PVE_TOKEN}\n")
+    pseudo = _write_secret(tmp_path / "pseudonym.key", PSEUDONYM_KEY_HEX + "\n")
+    out = tmp_path / "out"
+    out.mkdir(mode=0o700)
     cfg = tmp_path / "sensor.toml"
     cfg.write_text(
         f"""timeout_seconds = 10
 [fw1]
 host = "10.20.10.3"
 key_file = "{key}"
+untrust_zones = ["untrust"]
+config_log_count = 50
 [sw1]
 host = "10.20.10.2"
 username = "{SW1_USER}"
@@ -81,6 +105,10 @@ netrc_file = "{netrc}"
 host = "10.20.10.21"
 port = 8006
 header_file = "{header}"
+[snapshot]
+output_dir = "{out}"
+pseudonym_key_file = "{pseudo}"
+home_networks = ["{HOME_NETWORK}"]
 """
     )
     return cfg
@@ -94,6 +122,9 @@ class FakeLab:
         default_factory=dict
     )
     requests: list[httpx.Request] = field(default_factory=list)
+    system_info_fixture: str = "fw1_system_info.xml"
+    log_polls_before_fin: int = 1
+    log_polls: int = 0
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -111,6 +142,19 @@ class FakeLab:
             form = parse_qs(request.content.decode())
             if form.get("key") != [FW1_KEY]:
                 return httpx.Response(403, content=fixture_bytes("fw1_bad_key.xml"))
+            assert request.url.params.get("action") != "finish"  # never stop a log job
+            if kind == "config":
+                assert request.url.params.get("action") == "show"
+                assert "xpath" not in request.url.params  # entire active config
+                return httpx.Response(200, content=fixture_bytes("panos/running_config.xml"))
+            if kind == "log" and request.url.params.get("action") == "get":
+                assert request.url.params.get("job-id") == "17"
+                self.log_polls += 1
+                name = "fin" if self.log_polls > self.log_polls_before_fin else "act"
+                return httpx.Response(200, content=fixture_bytes(f"panos/config_log_{name}.xml"))
+            if kind == "log":
+                assert request.url.params.get("log-type") == "config"
+                return httpx.Response(200, content=fixture_bytes("panos/config_log_job.xml"))
             if kind == "version":
                 return httpx.Response(200, content=fixture_bytes("fw1_version.xml"))
             if kind == "op":
@@ -121,7 +165,7 @@ class FakeLab:
                 except Exception:
                     return httpx.Response(400, content=fixture_bytes("fw1_op_bad_cmd.xml"))
                 assert cmd == "<show><system><info></info></system></show>"
-                return httpx.Response(200, content=fixture_bytes("fw1_system_info.xml"))
+                return httpx.Response(200, content=fixture_bytes(self.system_info_fixture))
 
         if host == "10.20.10.20":
             expected = base64.b64encode(f"{IDRAC_USER}:{IDRAC_PASSWORD}".encode()).decode()

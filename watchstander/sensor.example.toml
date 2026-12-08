@@ -10,6 +10,11 @@ timeout_seconds = 10
 # PAN-OS XML API. Key file: the API key only, no newline.
 host = "10.20.10.3"
 key_file = "/etc/watchstander/fw1.key"
+# SEN-02 snapshot (python -m sensor.fw1_snapshot).
+# Zones whose interface addresses are redacted as [UNTRUST-IP].
+untrust_zones = ["untrust"]
+# Config log entries to fetch (PAN-OS 9.1 maximum: 5000).
+config_log_count = 200
 
 [sw1]
 # Cisco IOS over SSH (Netmiko, cisco_ios). Read-only privilege-5 user.
@@ -27,3 +32,14 @@ netrc_file = "/etc/watchstander/idrac.netrc"
 host = "10.20.10.21"
 port = 8006
 header_file = "/etc/watchstander/pve-api.header"
+
+[snapshot]
+# SEN-07 redacted FW1 snapshots. Directory must exist, owned by root, mode 0700.
+output_dir = "/var/lib/watchstander/fw1"
+# Root-only (0600) file: 32 random bytes, hex (openssl rand -hex 32). Keys the username
+# pseudonyms; changing it changes every pseudonym.
+pseudonym_key_file = "/etc/watchstander/pseudonym.key"
+# Home networks behind FW1's untrust side: any address inside becomes [HOME-NET].
+# Documentation range below; put the real CIDRs only in /etc/watchstander/sensor.toml on mon1.
+# Lab ranges (10.20.0.0/16) are kept; public addresses always become [PUBLIC-IP].
+home_networks = ["192.0.2.0/24"]

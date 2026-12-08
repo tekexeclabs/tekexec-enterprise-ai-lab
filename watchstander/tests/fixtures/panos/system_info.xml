@@ -1,0 +1,14 @@
+<response status="success"><result><system>
+<hostname>fw1</hostname>
+<ip-address>10.20.10.3</ip-address>
+<netmask>255.255.255.0</netmask>
+<default-gateway>10.20.10.1</default-gateway>
+<mac-address>00:00:5e:00:53:01</mac-address>
+<model>PA-220</model>
+<serial>015351000099</serial>
+<sw-version>9.1.15-h1</sw-version>
+<app-version>8000-0000</app-version>
+<multi-vsys>off</multi-vsys>
+<vm-license>WSFAKE-unknown-system-field</vm-license>
+<public-ip-address>203.0.113.77</public-ip-address>
+</system></result></response>

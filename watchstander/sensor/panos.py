@@ -8,11 +8,22 @@ Fact (mon1 log, Dec 2026): `type=op` returned HTTP 400 "Illegal parameter [reque
 `cmd` was the malformed XML `<show><system><info></system></show>` (`<info>` never closed).
 PAN-OS 9.1 documents 400 as "an illegal parameter value is used". `cmd` must be well-formed XML
 mirroring the CLI command tree; tests/test_collectors.py checks this.
+
+SEN-02 snapshot calls (PAN-OS 9.1 XML API docs; all read-only):
+- system info: `type=op` + CMD_SYSTEM_INFO.
+- running config: `type=config&action=show` with no xpath ("Use action=show with no additional
+  parameters to retrieve the entire active configuration").
+- config log: asynchronous. `type=log&log-type=config&nlogs=N` returns a job ID; then
+  `type=log&action=get&job-id=ID` until the job status is FIN. `action=finish` is never called.
+Raw replies stay in memory as parsed XML: they are never written to disk or logged. Callers
+must pass them through sensor.redaction before storing or printing anything.
 """
 
 from __future__ import annotations
 
 import logging
+import time
+from collections.abc import Callable
 from typing import Any
 from xml.etree.ElementTree import Element
 
@@ -99,3 +110,85 @@ def log_system_info_diagnostic(
         msg,
         len(resp.content),
     )
+
+
+# --- SEN-02 snapshot collectors -------------------------------------------------------------
+
+MAX_NLOGS = 5000  # PAN-OS 9.1 documented maximum for nlogs
+LOG_POLL_INTERVAL = 1.0
+LOG_MAX_POLLS = 10
+
+
+def _api(
+    client: httpx.Client,
+    cfg: dict[str, Any],
+    key: str,
+    params: dict[str, str],
+    body: dict[str, str] | None = None,
+) -> Element:
+    """POST one read-only request: params in the query string, key (and body fields) in the
+    POST body. Returns the parsed <response>; raises on HTTP or PAN-OS errors."""
+    resp = client.post(_url(cfg), params=params, data={"key": key, **(body or {})})
+    resp.raise_for_status()
+    root = _parse_xml(resp.content)
+    if root.get("status") != "success":
+        raise CollectorError("api-error")
+    return root
+
+
+def _child(root: Element, path: str) -> Element:
+    node = root.find(path)
+    if node is None:
+        raise CollectorError("parse")
+    return node
+
+
+def fetch_system_info(
+    cfg: dict[str, Any], timeout: float, transport: httpx.BaseTransport | None = None
+) -> Element:
+    """`show system info`: returns the raw <system> element (contains serial and MACs)."""
+    key = read_secret(cfg["key_file"])
+    with http_client(timeout, transport) as client:
+        root = _api(client, cfg, key, {"type": "op"}, {"cmd": CMD_SYSTEM_INFO})
+    return _child(root, "result/system")
+
+
+def fetch_running_config(
+    cfg: dict[str, Any], timeout: float, transport: httpx.BaseTransport | None = None
+) -> Element:
+    """Active (running) configuration: returns the raw <config> element."""
+    key = read_secret(cfg["key_file"])
+    with http_client(timeout, transport) as client:
+        root = _api(client, cfg, key, {"type": "config", "action": "show"})
+    return _child(root, "result/config")
+
+
+def fetch_config_log(
+    cfg: dict[str, Any],
+    timeout: float,
+    nlogs: int,
+    transport: httpx.BaseTransport | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    max_polls: int = LOG_MAX_POLLS,
+    interval: float = LOG_POLL_INTERVAL,
+) -> Element:
+    """Config log via the asynchronous job flow: returns the raw <logs> element.
+
+    Assumption (not on the 9.1 doc pages): the job ID is in result/job and the job status in
+    result/job/status, as in tests/fixtures/panos/. Must check on mon1.
+    """
+    if not 1 <= nlogs <= MAX_NLOGS:
+        raise CollectorError("config")
+    key = read_secret(cfg["key_file"])
+    with http_client(timeout, transport) as client:
+        started = _api(client, cfg, key, {"type": "log", "log-type": "config", "nlogs": str(nlogs)})
+        job_id = (started.findtext("result/job") or "").strip()
+        if not job_id.isdigit():
+            raise CollectorError("parse")
+        for attempt in range(max_polls):
+            if attempt:
+                sleep(interval)
+            root = _api(client, cfg, key, {"type": "log", "action": "get", "job-id": job_id})
+            if (root.findtext("result/job/status") or "").strip() == "FIN":
+                return _child(root, "result/log/logs")
+    raise CollectorError("log-job-timeout")

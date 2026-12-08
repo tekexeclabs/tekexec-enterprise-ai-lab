@@ -1,0 +1,23 @@
+<response status="success"><result><job><tenq>2026/12/06 17:30:12</tenq><id>17</id><status>FIN</status></job>
+<log><logs count="2" progress="100">
+<entry logid="7012345678901234567">
+  <domain>1</domain><receive_time>2026/12/06 17:20:01</receive_time><serial>015351000099</serial>
+  <seqno>42</seqno><type>CONFIG</type><subtype>0</subtype>
+  <time_generated>2026/12/06 17:20:01</time_generated>
+  <host>192.168.50.99</host><cmd>edit</cmd><admin>alice-wsfake</admin><client>Web</client>
+  <result>Succeeded</result>
+  <path> mgt-config  users  carol-wsfake</path>
+  <before-change-detail>phash: WSFAKE-old-phash-value</before-change-detail>
+  <after-change-detail>phash: WSFAKE-new-phash-value</after-change-detail>
+  <device_name>fw1</device_name>
+</entry>
+<entry logid="7012345678901234568">
+  <receive_time>2026/12/06 17:25:44</receive_time><serial>015351000099</serial>
+  <time_generated>2026/12/06 17:25:44</time_generated>
+  <host>10.20.20.50</host><cmd>set</cmd><admin>bob-wsfake</admin><client>CLI</client>
+  <result>Succeeded</result>
+  <path> vsys  vsys1 rulebase security rules  allow-lab-out source-user bob-wsfake</path>
+  <before-change-detail></before-change-detail>
+  <after-change-detail>WSFAKE detail with 198.51.100.7</after-change-detail>
+</entry>
+</logs></log></result></response>
