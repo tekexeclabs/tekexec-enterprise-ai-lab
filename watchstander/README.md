@@ -14,6 +14,11 @@ Version 0.2.1 changes only diagnostics: when the final redaction check fails, it
 each hit is (document, tag path, part, length, character classes), never the value.
 Redaction itself is unchanged.
 
+Version 0.2.2 fixes the false positive that 0.2.1 located on mon1: tag paths of unrecognised
+fields such as `config/devices/entry/vsys/entry/profiles` (40 letters and `/`) looked like a
+base64 blob in `manifest.json`. These manifest keys now get the blob check one `/` segment at
+a time. Redacted running-config, system-info and config-log output is unchanged.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -83,7 +88,7 @@ sudo apt-get install python3-venv      # Debian 13 ships Python 3.13
 
 ```sh
 cd watchstander
-uv build --wheel                      # dist/watchstander_sensor-0.2.1-py3-none-any.whl
+uv build --wheel                      # dist/watchstander_sensor-0.2.2-py3-none-any.whl
 uv export --no-dev --no-emit-project --format requirements-txt -o dist/requirements.txt
 cp sensor.example.toml dist/
 ```
@@ -97,7 +102,7 @@ Copy `dist/` to mon1 (for example as in Option B, step 3), then on mon1:
 ```sh
 sudo python3 -m venv /opt/watchstander/.venv
 sudo /opt/watchstander/.venv/bin/pip install --require-hashes -r /tmp/watchstander-dist/requirements.txt
-sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.2.1-py3-none-any.whl
+sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/watchstander_sensor-0.2.2-py3-none-any.whl
 ```
 
 ### Option B (fallback): no internet needed on mon1
@@ -124,7 +129,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    sudo /opt/watchstander/.venv/bin/pip install --no-index --find-links /tmp/watchstander-dist/wheelhouse \
        --require-hashes -r /tmp/watchstander-dist/requirements.txt
    sudo /opt/watchstander/.venv/bin/pip install --no-index --no-deps \
-       /tmp/watchstander-dist/watchstander_sensor-0.2.1-py3-none-any.whl
+       /tmp/watchstander-dist/watchstander_sensor-0.2.2-py3-none-any.whl
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
@@ -257,7 +262,8 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
   are not pseudonymised. Only the snapshot's latest run is kept. Superreader access to all
   three calls is confirmed on mon1 (2026-12-08). Must check on mon1:
   - the config log field names (the job layout returned 200 entries on mon1)
-  - what the 0.2.0 `redaction-failed (detector=blob)` hit is (run 0.2.1 to locate it)
+  - that 0.2.2 passes the final check on FW1 (0.2.1 located the 0.2.0 `detector=blob` hit:
+    two unrecognised tag paths in `manifest.json`, 40 and 43 characters, mon1 2026-12-08)
   - whether FW1's untrust address is static or set by DHCP
 
   See ADR 0002.
@@ -282,6 +288,17 @@ sudo rm -rf /opt/watchstander
 ```
 
 Keep `/etc/watchstander/` (the secret files belong to the lab, not to this package).
+
+To roll back 0.2.2 to 0.2.1 (manifest final check only; rehearsed on the laptop on 2026-12-08
+with pip 26.3 `--force-reinstall` in a fresh Python 3.13 venv, 0.2.2 -> 0.2.1 -> 0.2.2):
+
+```sh
+sudo /opt/watchstander/.venv/bin/pip install --no-deps --force-reinstall \
+    /tmp/watchstander-dist/watchstander_sensor-0.2.1-py3-none-any.whl
+```
+
+0.2.1 fails on FW1 with `redaction-failed (detector=blob)` and writes nothing, so after a
+rollback no new snapshot is written until the fix is back. Nothing else changes.
 
 To roll back 0.2.1 to 0.2.0 (diagnostics only; rehearsed on the laptop on 2026-12-08 with
 `uv pip --reinstall` in a fresh venv; `pip --force-reinstall` on mon1 is untested):

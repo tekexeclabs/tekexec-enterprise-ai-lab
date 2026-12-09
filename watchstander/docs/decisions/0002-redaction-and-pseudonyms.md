@@ -61,6 +61,13 @@ umask is 077. Exceptions are reported as short classes, never as text.
      or suffix is logged; a tag name or key that is itself part of a hit shows as `<hit>`.
      `known-value` hits have no length, because it would be the length of a secret
      (decided in review of PR #5, 2026-12-08). Pattern detectors keep it.
+   - *Manifest tag-path keys* (0.2.2, after 0.2.1 located the mon1 failure in
+     `manifest.json`): keys directly under `unrecognised` -> `<document>` that are tag paths
+     (ASCII tag names `[A-Za-z_][A-Za-z0-9_.:-]*` joined by `/`, optionally ending in
+     `@<attr>` or `#text`; `TAG_PATH_KEY_RE`) get the blob detector on each `/` segment
+     instead of the whole key. A segment of 40+ blob characters still fails. Any other key,
+     every manifest value, every other detector and the XML documents are checked whole, as
+     before. If the key scan fails, every key gets the whole-string check.
 
 **3. Usernames are pseudonymised with a key.**
 - The pseudonym is `user-` plus the first 12 hex characters of
@@ -111,16 +118,30 @@ umask is 077. Exceptions are reported as short classes, never as text.
 - The pseudonym key is a secret like the others. If it leaks, someone holding the redacted
   output can test guessed names. Changing the key fixes this for future snapshots only.
 - **Content that reaches the final check without the value rules** (found 2026-12-08,
-  pinned by `tests/test_failure_location.py`, not changed yet): unrecognised tag paths in
-  `manifest.json`, tag names, attribute names, tail text inside kept subtrees, and
-  attributes of an empty free-text tag. The blob detector matches any run of 40 or more
-  letters, digits, `/` and `+` not touching `-`, `_` or `=`, for example
-  `config/devices/entry/vsys/entry/profiles` (exactly 40). Kept values that go through the
-  value rules are over-redacted instead (for example a 40-character rule name without
-  hyphens becomes `[REDACTED:blob]`).
+  pinned by `tests/test_failure_location.py`): unrecognised tag paths in `manifest.json`,
+  tag names, attribute names, tail text inside kept subtrees, and attributes of an empty
+  free-text tag. The blob detector matches any run of 40 or more letters, digits, `/` and
+  `+` not touching `-`, `_` or `=`, for example `config/devices/entry/vsys/entry/profiles`
+  (exactly 40). Kept values that go through the value rules are over-redacted instead (for
+  example a 40-character rule name without hyphens becomes `[REDACTED:blob]`).
+  - Fixed in 0.2.2 for the manifest tag-path keys only (per-segment blob check, above).
+    The others are unchanged and still fail closed.
+- **Per-segment check limits (0.2.2):** in a manifest tag-path key, a blob-like run that
+  `/` splits into pieces each under 40 characters is not flagged by the blob detector (for
+  example two 25-character base64-looking tag names in one path). Accepted because these keys
+  are built only from element tag names (schema words), never from values, and an
+  unrecognised element keeps its own tag name in the redacted XML, where the whole-string
+  check still runs on it. A single segment of 40+ blob characters still fails. Any other
+  manifest key or value, and every other detector, is unchanged.
 
 ## Assumptions and Must check
 
+- **Fact (mon1, 2026-12-08, 0.2.1 run against FW1 PAN-OS 9.1.15-h1):** the run stopped
+  with `redaction-failed (detector=blob)` and two hits, both
+  `document=manifest path=unrecognised/running-config part=key classes=lower,'/'`, lengths
+  43 and 40. No hits in running-config or config-log. Fixed by the 0.2.2 per-segment check;
+  the same failure is reproduced on the laptop by running 0.2.1 on the 0.2.2 fixture.
+- **Must check:** that 0.2.2 passes the final check on FW1 and writes a snapshot.
 - **Fact (mon1, 2026-12-08, 0.2.0 run against FW1 PAN-OS 9.1.15-h1):** superreader can
   call `type=op` (system info), `type=config action=show` and `type=log` (200 config-log
   entries). The run collected all three, then stopped at the final check with
