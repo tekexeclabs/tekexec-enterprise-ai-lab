@@ -15,7 +15,9 @@
    sensitive value seen during redaction. Any hit raises RedactionFailed: write nothing.
    The exception carries every hit's location (document, tag path, part, length,
    character classes; see locate.py), never the value or any part of it. Known-value hits
-   carry no length: it would be the length of a secret.
+   carry no length: it would be the length of a secret. In the JSON manifest, tag-path keys
+   under "unrecognised" get the blob detector per '/' segment (TAG_PATH_KEY_RE); everything
+   else is checked whole.
 
 Error messages never contain the matched value, only the detector name and its location.
 """
@@ -30,7 +32,7 @@ from dataclasses import dataclass, field
 from xml.etree.ElementTree import Element
 
 from ..common import CollectorError
-from .locate import Hit, char_classes, locate_all
+from .locate import Hit, char_classes, json_keys, locate_all
 from .pseudonym import Pseudonymizer
 
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
@@ -116,6 +118,15 @@ DETECTORS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("serial", SERIAL_RE),
     ("blob", BLOB_RE),
 )
+# Manifest keys built from element tag paths (Report.unrecognised, written to manifest.json
+# under "unrecognised" -> document): ASCII tag names joined by '/', optionally ending in
+# '@attr' or '#text'. For these keys only, the blob detector checks each '/' segment on its
+# own, because '/' is a blob character and real paths such as
+# config/devices/entry/vsys/entry/profiles are 40+ characters (mon1, 2026-12-08, 0.2.1).
+# A key with any other character gets the whole-string check. Changing this is R3.
+_TAG_NAME = r"[A-Za-z_][A-Za-z0-9_.:-]*"
+TAG_PATH_KEY_RE = re.compile(rf"{_TAG_NAME}(?:/{_TAG_NAME})*(?:@{_TAG_NAME}|#text)?")
+TAG_PATH_KEY_PARENT = "unrecognised"
 KNOWN_VALUE = "known-value"  # detector name for sensitive literals seen during redaction
 MIN_LITERAL = 6  # shorter sensitive literals are not searched for (too many false hits)
 
@@ -411,7 +422,10 @@ class Redactor:
         """
         spans: list[tuple[str, int, int]] = []
         for name, pattern in DETECTORS:
-            spans.extend((name, m.start(), m.end()) for m in pattern.finditer(text))
+            if name == "blob" and fmt == "json":
+                spans.extend((name, start, end) for start, end in _json_blob_spans(text))
+            else:
+                spans.extend((name, m.start(), m.end()) for m in pattern.finditer(text))
         for regex in (IPV4_RE, IPV6_RE):
             for m in regex.finditer(text):
                 try:
@@ -442,3 +456,35 @@ class Redactor:
             for (name, start, end), (path, part) in zip(spans, places, strict=True)
         )
         raise RedactionFailed(spans[0][0], hits)
+
+
+def _tag_path_keys(text: str) -> list[tuple[int, int]]:
+    """Spans of the JSON keys directly under "unrecognised" -> <document> that are tag paths.
+    On any parse problem, none: every key then gets the whole-string blob check."""
+    try:
+        return [
+            (start, end)
+            for start, end, path in json_keys(text)
+            if len(path) == 2
+            and path[0] == TAG_PATH_KEY_PARENT
+            and TAG_PATH_KEY_RE.fullmatch(text, start, end)
+        ]
+    except Exception:
+        return []
+
+
+def _json_blob_spans(text: str) -> list[tuple[int, int]]:
+    """BLOB_RE hits in a JSON text. Tag-path keys are checked one '/' segment at a time;
+    the rest of the text (other keys, all values) is checked whole, as before."""
+    keys = _tag_path_keys(text)
+    spans = [
+        (m.start(), m.end())
+        for m in BLOB_RE.finditer(text)
+        if not any(ks <= m.start() and m.end() <= ke for ks, ke in keys)
+    ]
+    for ks, ke in keys:
+        pos = ks
+        for segment in text[ks:ke].split("/"):
+            spans.extend((pos + m.start(), pos + m.end()) for m in BLOB_RE.finditer(segment))
+            pos += len(segment) + 1
+    return sorted(spans)

@@ -141,6 +141,15 @@ def _json_segments(text: str) -> list[_Segment]:
     return segs
 
 
+def json_keys(text: str) -> list[tuple[int, int, tuple[str, ...]]]:
+    """(start, end, enclosing key path) of every object key in a JSON text. start/end span
+    the key without its quotes; key path entries are raw (still JSON-escaped). May raise on
+    input that is not JSON: callers that rely on it must fall back to the stricter check."""
+    return [
+        (seg.start + 1, seg.end - 1, seg.path) for seg in _json_segments(text) if seg.part == "key"
+    ]
+
+
 HIDDEN = "<hit>"  # stands in for a tag name or JSON key that is itself (part of) a hit
 
 

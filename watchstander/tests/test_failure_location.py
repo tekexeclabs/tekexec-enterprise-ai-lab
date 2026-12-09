@@ -5,7 +5,10 @@ character classes) and never the value or any piece of it.
 
 Part 2: candidate paths by which kept content reaches verify() without passing through the
 value rules, and how the blob regex treats ordinary long strings. These tests pin the
-CURRENT behaviour; this PR does not change redaction.
+current behaviour. One candidate is fixed in 0.2.2 (fix/SEN-07-manifest-path-blob): tag-path
+keys in the manifest get the blob check per '/' segment (part 3).
+
+Part 3 (0.2.2): manifest tag-path keys, synthetic only.
 """
 
 from __future__ import annotations
@@ -150,11 +153,11 @@ def test_greedy_detectors_run_into_markup():
 
 
 def test_json_location_never_names_the_matching_key():
-    text = json.dumps({"unrecognised": {"running-config": {PROFILES_PATH: 1}}})
+    text = json.dumps({"redactions": {"running-config": {PROFILES_PATH: 1}}})
     with pytest.raises(RedactionFailed) as exc:
         Redactor(Pseudonymizer(KEY)).verify(text, "manifest", "json")
     (hit,) = exc.value.hits
-    assert (hit.path, hit.part, hit.length) == ("unrecognised/running-config", "key", 40)
+    assert (hit.path, hit.part, hit.length) == ("redactions/running-config", "key", 40)
     assert hit.classes == "lower,'/'" and "profiles" not in hit.describe()
 
 
@@ -181,10 +184,11 @@ def test_locator_survives_unexpected_input():
 # --- part 2: candidate paths that bypass the value rules (current behaviour) ---------------
 
 
-def test_candidate_manifest_unrecognised_path():
+def test_manifest_unrecognised_path_passes():
     """Unrecognised tag paths go into manifest.json and are never value-checked. A real
     vsys with security profiles gives `config/devices/entry/vsys/entry/profiles`: 40
-    letters and slashes, which BLOB_RE matches. The fixture's paths are all shorter."""
+    letters and slashes, which BLOB_RE matches as a whole. Until 0.2.1 this failed the
+    final check (mon1, 2026-12-08); from 0.2.2 each '/' segment is checked instead."""
     r, _ = redact(
         '<config><devices><entry name="localhost.localdomain"><vsys><entry name="vsys1">'
         "<profiles><virus><entry name='x'/></virus></profiles>"
@@ -195,9 +199,8 @@ def test_candidate_manifest_unrecognised_path():
     unrec = dict(r.reports["running-config"].unrecognised)
     assert set(unrec) == {PROFILES_PATH, "config/devices/entry/vsys/entry/address"}
     text = json.dumps({"unrecognised": {"running-config": unrec}})
-    with pytest.raises(RedactionFailed) as exc:
-        r.verify(text, "manifest", "json")
-    assert where(exc.value) == [("blob", "unrecognised/running-config", "key")]
+    assert BLOB_RE.search(text)
+    r.verify(text, "manifest", "json")
 
 
 @pytest.mark.parametrize(
@@ -354,18 +357,20 @@ def run(lab, snap_lab) -> int:
     )
 
 
-def test_e2e_manifest_profiles_path_fails_with_location(lab, snap_lab, capsys, caplog):
-    serve_config(snap_lab, "<rulebase>", "<profiles><virus /></profiles><rulebase>")
+def test_e2e_manifest_blob_segment_fails_with_location(lab, snap_lab, capsys, caplog):
+    """A tag path with one base64-like segment still stops the run, located in the manifest
+    (and at the tag name in the running config, which is checked whole as before)."""
+    serve_config(snap_lab, "<rulebase>", f"<{BLOB40} /><rulebase>")
     assert run(lab, snap_lab) == 3
     out_dir = Path(config.load(lab)["snapshot"]["output_dir"])
     assert list(out_dir.iterdir()) == []
     err = capsys.readouterr().err + caplog.text
     assert "redaction-failed (detector=blob); nothing written" in err
     assert (
-        "hit 1/1: detector=blob document=manifest path=unrecognised/running-config "
-        "part=key length=40 classes=lower,'/'" in err
+        "detector=blob document=manifest path=unrecognised/running-config "
+        "part=key length=40 classes=lower,upper,digits" in err
     )
-    assert "profiles" not in err
+    assert_no_value(err, BLOB40)
 
 
 def test_e2e_hit_lines_carry_no_value_canary(lab, snap_lab, capsys, caplog):
@@ -412,3 +417,120 @@ def test_e2e_hit_lines_are_capped(lab, snap_lab, capsys, caplog):
     assert len(lines) == 20 and "hit 20/25:" in lines[-1]
     assert "5 more hit(s) not shown" in err
     assert_no_value(err, BLOB)
+
+
+# --- part 3 (0.2.2): manifest tag-path keys get the blob check per '/' segment ---------------
+
+# 40 base64 characters, a valid XML tag name, marked WSFAKE.
+BLOB40 = BLOB[:40]
+
+
+def manifest(keys: dict[str, int], section: str = "unrecognised") -> str:
+    return json.dumps({section: {"running-config": keys}})
+
+
+def manifest_hits(text: str) -> list[tuple[str, str, str, str, int | None]]:
+    with pytest.raises(RedactionFailed) as exc:
+        Redactor(Pseudonymizer(KEY)).verify(text, "manifest", "json")
+    return [(h.detector, h.document, h.path, h.part, h.length) for h in exc.value.hits]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        PROFILES_PATH,  # 40, mon1 hit length
+        "config/devices/entry/vsys/entry/application",  # 43, mon1 hit length
+        "config/devices/entry/vsys/entry/rulebase/pbf",  # 45
+        "config/devices/entry/vsys/entry/rulebase/decryption",  # 51
+        "config/devices/entry/vsys/entry/rulebase#text",
+        "config/devices/entry/vsys/entry/rulebase/decryption@name",
+        "config/devices/entry/vsys/entry/profiles/virus/entry/decoder/entry/action",
+    ],
+)
+def test_real_shaped_tag_path_keys_pass(path):
+    assert len(path.split("#")[0].split("@")[0]) >= 40
+    assert BLOB_RE.search(manifest({path: 1}))  # the whole string still looks like a blob
+    Redactor(Pseudonymizer(KEY)).verify(manifest({path: 1}), "manifest", "json")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"config/devices/entry/vsys/entry/{BLOB40}",
+        f"{BLOB40}/devices/entry",
+        f"config/{BLOB40}/entry#text",
+        f"config/devices/{BLOB40}@name",
+        f"config/devices/entry/{BLOB}",  # 46
+    ],
+)
+def test_tag_path_key_with_one_blob_segment_fails(path):
+    (hit,) = manifest_hits(manifest({PROFILES_PATH: 1, path: 2}))
+    assert hit[:4] == ("blob", "manifest", "unrecognised/running-config", "key")
+    assert hit[4] == (46 if BLOB in path else 40)
+
+
+def test_blob_key_without_slash_fails():
+    assert manifest_hits(manifest({BLOB40: 1})) == [
+        ("blob", "manifest", "unrecognised/running-config", "key", 40)
+    ]
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "config/devices/entry/vsys/entry/prof+iles",  # '+' is not a tag character
+        "config/devices/entry/vsys/entry/profiles/",  # empty segment
+        "/config/devices/entry/vsys/entry/profiles",
+        "config//devices/entry/vsys/entry/profiles",
+        "config/devices/entry/vsys/entry/profiles=",
+        "config/devices/entry/vsys/entry/profiles#tail",  # only '#text' is a tag-path suffix
+    ],
+)
+def test_key_that_is_not_a_tag_path_gets_whole_string_check(key):
+    assert manifest_hits(manifest({key: 1}))[0][:4] == (
+        "blob",
+        "manifest",
+        "unrecognised/running-config",
+        "key",
+    )
+
+
+@pytest.mark.parametrize("section", ["redactions", "files", "running-config"])
+def test_tag_path_keys_elsewhere_in_the_manifest_get_whole_string_check(section):
+    assert manifest_hits(manifest({PROFILES_PATH: 1}, section))[0][0] == "blob"
+
+
+def test_tag_path_as_a_manifest_value_gets_whole_string_check():
+    text = json.dumps({"unrecognised": {"running-config": {"x": PROFILES_PATH}}})
+    assert manifest_hits(text) == [
+        ("blob", "manifest", "unrecognised/running-config/x", "value", 40)
+    ]
+
+
+def test_tag_path_key_in_xml_documents_gets_whole_string_check():
+    """The per-segment rule is for the JSON manifest only."""
+    text = f'<doc><a k="{PROFILES_PATH}">{PROFILES_PATH}</a></doc>'
+    with pytest.raises(RedactionFailed) as exc:
+        Redactor(Pseudonymizer(KEY)).verify(text, "doc", "xml")
+    assert [h.detector for h in exc.value.hits] == ["blob", "blob"]
+
+
+def test_other_detectors_still_see_tag_path_keys():
+    # A valid tag path: only the blob detector changes, the MAC detector still runs.
+    key = "config/devices/entry/vsys/entry/profiles/aa:bb:cc:dd:ee:ff"
+    assert manifest_hits(manifest({key: 1})) == [
+        ("mac", "manifest", "unrecognised/running-config", "key", 17)
+    ]
+    # Not a tag path (a tag name cannot start with a digit): serial and whole-string blob.
+    key = "config/devices/entry/vsys/entry/profiles/015351000099"
+    assert [h[0] for h in manifest_hits(manifest({key: 1}))] == ["serial", "blob"]
+
+
+def test_key_scan_failure_falls_back_to_whole_string(monkeypatch):
+    from sensor.redaction import engine
+
+    def boom(text):
+        raise ValueError
+
+    monkeypatch.setattr(engine, "json_keys", boom)
+    assert manifest_hits(manifest({PROFILES_PATH: 1}))[0][0] == "blob"

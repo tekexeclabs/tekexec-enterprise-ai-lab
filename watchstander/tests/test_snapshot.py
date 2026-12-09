@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import stat
@@ -184,8 +185,54 @@ def test_manifest(lab, snap_lab, out_dir):
     assert set(manifest["files"]) == FILES - {"manifest.json"}
     unrec = manifest["unrecognised"]["running-config"]
     assert "config/shared/certificate" in unrec and "config/devices/entry/deviceconfig" in unrec
+    # Real-shaped paths of 40+ letters and '/' (SEN-07 0.2.2, the mon1 false positive):
+    # counted in the manifest, and the run still passes the final check.
+    for path in (
+        "config/devices/entry/vsys/entry/profiles",
+        "config/devices/entry/vsys/entry/application",
+        "config/devices/entry/vsys/entry/rulebase/decryption",
+    ):
+        assert unrec[path] == 1
     assert manifest["redactions"]["running-config"]["phash"] == 2
     assert manifest["redactions"]["running-config"]["secret-name"] == 2
+
+
+# The deep unrecognised subtree added to running_config.xml in 0.2.2 (SEN-07).
+ADDED_0_2_2 = (
+    "          <profiles>\n            <virus>",
+    "          </application>\n",
+    "            <decryption>\n",
+    "            </decryption>\n",
+)
+# sha256 of the redacted outputs from main (0.2.1, b6fbdf9) for the fixtures before 0.2.2.
+MAIN_0_2_1_SHA256 = {
+    "running-config.redacted.xml": (
+        "7efc33c644a06660ea8b32127af870464a735bc5f215bfb9be8274e82dc1c2dd"
+    ),
+    "system-info.redacted.xml": "e9816d1c057af70e7a27192ff98e2bfc85993e059067162a7df655b5370c51d5",
+    "config-log.redacted.xml": "8bf6dc1240ceba14766211cc0088fe783f7d1cfab440ca13bf7c1d6d7bc989ef",
+}
+
+
+def _without_0_2_2_subtree(body: str) -> str:
+    start, end_a, start_b, end_b = ADDED_0_2_2
+    i = body.index(start)
+    body = body[:i] + body[body.index(end_a, i) + len(end_a) :]
+    j = body.index(start_b)
+    return body[:j] + body[body.index(end_b, j) + len(end_b) :]
+
+
+def test_redacted_output_unchanged_from_main(lab, snap_lab, out_dir):
+    """0.2.2 changes only the manifest check: the existing fixtures redact byte for byte as
+    on main."""
+    raw = _without_0_2_2_subtree(fixture_bytes("panos/running_config.xml").decode())
+    assert "<decryption>" not in raw and "<application>\n" not in raw
+    snap_lab.overrides[("10.20.10.3", "/api/?config")] = lambda r: httpx.Response(
+        200, content=raw.encode()
+    )
+    assert run_main(lab, snap_lab) == 0
+    for name, digest in MAIN_0_2_1_SHA256.items():
+        assert hashlib.sha256((out_dir / name).read_bytes()).hexdigest() == digest, name
 
 
 def test_snapshot_is_deterministic(lab, snap_lab, out_dir):

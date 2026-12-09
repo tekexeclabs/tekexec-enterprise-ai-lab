@@ -91,6 +91,22 @@ WSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKE
           <address>
             <entry name="home-nas"><ip-netmask>192.168.50.40/32</ip-netmask></entry>
           </address>
+          <profiles>
+            <virus>
+              <entry name="lab-av">
+                <decoder>
+                  <entry name="http"><action>default</action><wildfire-action>default</wildfire-action></entry>
+                  <entry name="smtp"><action>default</action><wildfire-action>default</wildfire-action></entry>
+                </decoder>
+              </entry>
+            </virus>
+            <spyware>
+              <entry name="lab-as"><rules><entry name="simple-critical"><severity><member>critical</member></severity><action><reset-both /></action></entry></rules></entry>
+            </spyware>
+          </profiles>
+          <application>
+            <entry name="lab-custom-app"><category>business-systems</category><subcategory>management</subcategory><technology>client-server</technology><risk>1</risk></entry>
+          </application>
           <rulebase>
             <security>
               <rules>
@@ -119,6 +135,11 @@ WSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKEWSFAKE
                 </entry>
               </rules>
             </nat>
+            <decryption>
+              <rules>
+                <entry name="no-decrypt-lab"><from><member>trust</member></from><to><member>untrust</member></to><action>no-decrypt</action></entry>
+              </rules>
+            </decryption>
           </rulebase>
           <log-settings>
             <profiles>
