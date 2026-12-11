@@ -1,6 +1,6 @@
 [project]
 name = "watchstander-sensor"
-version = "0.2.2"
+version = "0.3.0"
 description = "TEK EXEC Watchstander sensor: read-only lab inventory and redacted FW1 snapshots"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -25,7 +25,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["sensor"]
+packages = ["sensor", "console"]
 
 [tool.ruff]
 line-length = 100
