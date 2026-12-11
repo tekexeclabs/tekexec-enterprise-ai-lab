@@ -19,6 +19,11 @@ fields such as `config/devices/entry/vsys/entry/profiles` (40 letters and `/`) l
 base64 blob in `manifest.json`. These manifest keys now get the blob check one `/` segment at
 a time. Redacted running-config, system-info and config-log output is unchanged.
 
+Version 0.3.0 adds **KNOW-01**, the first console code: `console/know/normalize.py` turns a
+hello_inventory row into a product key, parsed version parts (PAN-OS hotfix `-hN`; IOS
+throttle, train, rebuild and respin letters), a comparable ordering and a list of NVD CPE 2.3
+candidates. Standard library only, no imports from `sensor`, and nothing on mon1 calls it yet.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
