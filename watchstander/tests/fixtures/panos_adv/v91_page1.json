@@ -1,0 +1,667 @@
+[
+ {
+  "ID": "CVE-2024-8688",
+  "threatSeverity": "",
+  "baseSeverity": "MEDIUM",
+  "baseScore": 6.7,
+  "AV": "LOCAL",
+  "PR": "HIGH",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": "PAN-OS: Arbitrary File Read Vulnerability in the Command Line Interface (CLI)",
+  "product": [
+   "PAN-OS",
+   "Cloud NGFW",
+   "Prisma Access"
+  ],
+  "version": [
+   "Prisma Access ",
+   "PAN-OS 11.2",
+   "PAN-OS 11.1",
+   "PAN-OS 11.0",
+   "PAN-OS 10.2",
+   "PAN-OS 10.1",
+   "PAN-OS 10.0",
+   "PAN-OS 9.1",
+   "Cloud NGFW "
+  ],
+  "affected": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "< 10.1.1",
+   "< 10.0.10",
+   "< 9.1.15",
+   ""
+  ],
+  "fixed": [
+   "All",
+   "All",
+   "All",
+   "All",
+   "All",
+   ">= 10.1.1",
+   ">= 10.0.10",
+   ">= 9.1.15",
+   "All"
+  ],
+  "date": "2024-09-11T16:00:00.000Z",
+  "updated": "2024-09-11T16:00:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "An improper neutralization of matching symbols vulnerability in the Palo Alto Networks PAN-OS command line interface (CLI) enables authenticated administrators "
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "This issue is fixed in PAN-OS 9.1.15, PAN-OS 10.0.10, PAN-OS 10.1.1, and all later PAN-OS versions."
+   }
+  ],
+  "affected_list": [
+   "PAN-OS 10.1.0",
+   "PAN-OS 10.1",
+   "PAN-OS 9.1.14-h8",
+   "PAN-OS 9.1.14-h7",
+   "PAN-OS 9.1.14-h6",
+   "PAN-OS 9.1.14-h5",
+   "PAN-OS 9.1.14-h4",
+   "PAN-OS 9.1.14-h3",
+   "PAN-OS 9.1.14-h2",
+   "PAN-OS 9.1.14-h1",
+   "PAN-OS 9.1.14",
+   "PAN-OS 9.1.13-h5",
+   "PAN-OS 9.1.13-h4",
+   "PAN-OS 9.1.13-h3",
+   "PAN-OS 9.1.13-h2",
+   "PAN-OS 9.1.13-h1",
+   "PAN-OS 9.1.13",
+   "PAN-OS 9.1.12-h7",
+   "PAN-OS 9.1.12-h6",
+   "PAN-OS 9.1.12-h5",
+   "PAN-OS 9.1.12-h4",
+   "PAN-OS 9.1.12-h3",
+   "PAN-OS 9.1.12-h2",
+   "PAN-OS 9.1.12-h1",
+   "PAN-OS 9.1.12",
+   "PAN-OS 9.1.11-h5",
+   "PAN-OS 9.1.11-h4",
+   "PAN-OS 9.1.11-h3",
+   "PAN-OS 9.1.11-h2",
+   "PAN-OS 9.1.11-h1",
+   "PAN-OS 9.1.11",
+   "PAN-OS 9.1.10",
+   "PAN-OS 9.1.9",
+   "PAN-OS 9.1.8",
+   "PAN-OS 9.1.7",
+   "PAN-OS 9.1.6",
+   "PAN-OS 9.1.5",
+   "PAN-OS 9.1.4",
+   "PAN-OS 9.1.3-h1",
+   "PAN-OS 9.1.3",
+   "PAN-OS 9.1.2-h1",
+   "PAN-OS 9.1.2",
+   "PAN-OS 9.1.1",
+   "PAN-OS 9.1.0-h3",
+   "PAN-OS 9.1.0-h2",
+   "PAN-OS 9.1.0-h1",
+   "PAN-OS 9.1.0",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:HIGH subsequent:NONE",
+  "I": "product:NONE subsequent:NONE",
+  "A": "product:NONE subsequent:NONE",
+  "severity": "MEDIUM"
+ },
+ {
+  "ID": "CVE-2024-3384",
+  "threatSeverity": "",
+  "baseSeverity": "HIGH",
+  "baseScore": 8.2,
+  "AV": "NETWORK",
+  "PR": "NONE",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": "PAN-OS: Firewall Denial of Service (DoS) via Malformed NTLM Packets",
+  "product": [
+   "PAN-OS",
+   "Cloud NGFW",
+   "Prisma Access"
+  ],
+  "version": [
+   "Prisma Access ",
+   "PAN-OS 11.1",
+   "PAN-OS 11.0",
+   "PAN-OS 10.2",
+   "PAN-OS 10.1",
+   "PAN-OS 10.0",
+   "PAN-OS 9.1",
+   "PAN-OS 9.0",
+   "PAN-OS 8.1",
+   "Cloud NGFW "
+  ],
+  "affected": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "< 10.0.12",
+   "< 9.1.15-h1",
+   "< 9.0.17",
+   "< 8.1.24",
+   ""
+  ],
+  "fixed": [
+   "All",
+   "All",
+   "All",
+   "All",
+   "All",
+   ">= 10.0.12",
+   ">= 9.1.15-h1",
+   ">= 9.0.17",
+   ">= 8.1.24",
+   "All"
+  ],
+  "date": "2024-04-10T16:00:00.000Z",
+  "updated": "2024-04-10T16:00:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "A vulnerability in Palo Alto Networks PAN-OS software enables a remote attacker to reboot PAN-OS firewalls when receiving Windows New Technology LAN Manager (NT"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "This issue is fixed in PAN-OS 8.1.24, PAN-OS 9.0.17, PAN-OS 9.1.15-h1, PAN-OS 10.0.12, and all later PAN-OS versions."
+   }
+  ],
+  "affected_list": [
+   "PAN-OS 10.0.11-h3",
+   "PAN-OS 10.0.11-h2",
+   "PAN-OS 9.1.15",
+   "PAN-OS 9.1.14-h7",
+   "PAN-OS 9.1.14-h6",
+   "PAN-OS 9.1.14-h5",
+   "PAN-OS 9.1.14-h4",
+   "PAN-OS 9.1.14-h3",
+   "PAN-OS 9.1.14-h2",
+   "PAN-OS 9.1.14-h1",
+   "PAN-OS 9.1.14",
+   "PAN-OS 9.1.13-h4",
+   "PAN-OS 9.1.13-h3",
+   "PAN-OS 9.1.13-h2",
+   "PAN-OS 9.1.13-h1",
+   "PAN-OS 9.1.13",
+   "PAN-OS 9.1.12-h6",
+   "PAN-OS 9.1.12-h5",
+   "PAN-OS 9.1.12-h4",
+   "PAN-OS 9.1.12-h3",
+   "PAN-OS 9.1.12-h2",
+   "PAN-OS 9.1.12-h1",
+   "PAN-OS 9.1.12",
+   "PAN-OS 9.1.11-h4",
+   "PAN-OS 9.1.11-h3",
+   "PAN-OS 9.1.11-h2",
+   "PAN-OS 9.1.11-h1",
+   "PAN-OS 9.1.11",
+   "PAN-OS 9.1.10",
+   "PAN-OS 9.1.9",
+   "PAN-OS 9.1.8",
+   "PAN-OS 9.1.7",
+   "PAN-OS 9.1.6",
+   "PAN-OS 9.1.5",
+   "PAN-OS 9.1.4",
+   "PAN-OS 9.1.3-h1",
+   "PAN-OS 9.1.3",
+   "PAN-OS 9.1.2-h1",
+   "PAN-OS 9.1.2",
+   "PAN-OS 9.1.1",
+   "PAN-OS 9.1.0-h3",
+   "PAN-OS 9.1.0-h2",
+   "PAN-OS 9.1.0-h1",
+   "PAN-OS 9.1.0",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:NONE subsequent:NONE",
+  "I": "product:NONE subsequent:NONE",
+  "A": "product:HIGH subsequent:NONE",
+  "severity": "HIGH"
+ },
+ {
+  "ID": "CVE-2024-0007",
+  "threatSeverity": "",
+  "baseSeverity": "MEDIUM",
+  "baseScore": 6.3,
+  "AV": "NETWORK",
+  "PR": "HIGH",
+  "UI": "PASSIVE",
+  "AC": "LOW",
+  "title": "PAN-OS: Stored Cross-Site Scripting (XSS) Vulnerability in the Panorama Web Interface",
+  "product": [
+   "PAN-OS",
+   "Prisma Access",
+   "Cloud NGFW"
+  ],
+  "version": [
+   "Prisma Access ",
+   "PAN-OS 11.1",
+   "PAN-OS 11.0",
+   "PAN-OS 10.2",
+   "PAN-OS 10.1",
+   "PAN-OS 10.0",
+   "PAN-OS 9.1",
+   "PAN-OS 9.0",
+   "PAN-OS 8.1",
+   "Cloud NGFW "
+  ],
+  "affected": [
+   "",
+   "",
+   "",
+   "",
+   "< 10.1.6 on Panorama",
+   "< 10.0.11 on Panorama",
+   "< 9.1.16 on Panorama",
+   "< 9.0.17 on Panorama",
+   "< 8.1.24-h1 on Panorama, < 8.1.25 on Panorama",
+   ""
+  ],
+  "fixed": [
+   "All",
+   "All on Panorama",
+   "All on Panorama",
+   "All on Panorama",
+   ">= 10.1.6 on Panorama",
+   ">= 10.0.11 on Panorama",
+   ">= 9.1.16 on Panorama",
+   ">= 9.0.17 on Panorama",
+   ">= 8.1.24-h1 on Panorama, >= 8.1.25 on Panorama",
+   "All"
+  ],
+  "date": "2024-02-14T17:00:00.000Z",
+  "updated": "2024-02-14T17:00:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "A cross-site scripting (XSS) vulnerability in Palo Alto Networks PAN-OS software enables a malicious authenticated read-write administrator to store a JavaScrip"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "This issue is fixed on Panorama in PAN-OS 8.1.24-h1, PAN-OS 9.0.17, PAN-OS 9.1.16, PAN-OS 10.0.11, PAN-OS 10.1.6, and all later PAN-OS versions."
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "en",
+    "value": "This issue requires the attacker to have authenticated access to the PAN-OS web interface. You can mitigate the impact of this issue by following the Best Pract"
+   }
+  ],
+  "affected_list": [
+   "PAN-OS 10.1.5-h2",
+   "PAN-OS 10.1.5-h1",
+   "PAN-OS 9.1.15-h1",
+   "PAN-OS 9.1.15",
+   "PAN-OS 9.1.14-h4",
+   "PAN-OS 9.1.14-h3",
+   "PAN-OS 9.1.14-h2",
+   "PAN-OS 9.1.14-h1",
+   "PAN-OS 9.1.14",
+   "PAN-OS 9.1.13-h3",
+   "PAN-OS 9.1.13-h2",
+   "PAN-OS 9.1.13-h1",
+   "PAN-OS 9.1.13",
+   "PAN-OS 9.1.12-h3",
+   "PAN-OS 9.1.12-h2",
+   "PAN-OS 9.1.12-h1",
+   "PAN-OS 9.1.12",
+   "PAN-OS 9.1.11-h3",
+   "PAN-OS 9.1.11-h2",
+   "PAN-OS 9.1.11-h1",
+   "PAN-OS 9.1.11",
+   "PAN-OS 9.1.10",
+   "PAN-OS 9.1.9",
+   "PAN-OS 9.1.8",
+   "PAN-OS 9.1.7",
+   "PAN-OS 9.1.6",
+   "PAN-OS 9.1.5",
+   "PAN-OS 9.1.4",
+   "PAN-OS 9.1.3-h1",
+   "PAN-OS 9.1.3",
+   "PAN-OS 9.1.2-h1",
+   "PAN-OS 9.1.2",
+   "PAN-OS 9.1.1",
+   "PAN-OS 9.1.0-h3",
+   "PAN-OS 9.1.0-h2",
+   "PAN-OS 9.1.0-h1",
+   "PAN-OS 9.1.0",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:LOW subsequent:HIGH",
+  "I": "product:LOW subsequent:HIGH",
+  "A": "product:LOW subsequent:HIGH",
+  "severity": "MEDIUM"
+ },
+ {
+  "ID": "CVE-2023-48795",
+  "threatSeverity": "MEDIUM",
+  "baseSeverity": "MEDIUM",
+  "baseScore": 6,
+  "threatScore": 6,
+  "AV": "NETWORK",
+  "PR": "NONE",
+  "UI": "PASSIVE",
+  "AC": "HIGH",
+  "title": "Impact of Terrapin SSH Attack",
+  "product": [
+   "PAN-OS",
+   "Prisma SD-WAN ION"
+  ],
+  "version": [
+   "PAN-OS 9.0",
+   "PAN-OS 9.1",
+   "PAN-OS 10.1",
+   "PAN-OS 10.2",
+   "PAN-OS 11.0",
+   "PAN-OS 11.1",
+   "PAN-OS 11.2",
+   "PAN-OS 12.1"
+  ],
+  "affected": [
+   "All",
+   "All",
+   "All",
+   "< 10.2.14",
+   "All",
+   "< 11.1.8",
+   "< 11.2.8",
+   "None"
+  ],
+  "fixed": [
+   "None",
+   "None",
+   "None",
+   ">= 10.2.14 ¹",
+   "None ²",
+   ">= 11.1.8 ¹",
+   ">= 11.2.8",
+   "All"
+  ],
+  "date": "2024-01-09T01:30:00.000Z",
+  "updated": "2026-03-10T01:00:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "The Terrapin attack allows an attacker with the ability to intercept SSH traffic on affected Palo Alto Networks products (through machine-in-the-middle or MitM "
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "For PAN-OS SSH server\n\n\n\nThe PAN-OS SSH server is fixed in PAN-OS 10.2.14, PAN-OS 11.1.8, PAN-OS 11.2.8, and all later PAN-OS versions. These versions implement"
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "en",
+    "value": "For PAN-OS SSH server\n\nCustomers can workaround this issue by configuring the in-use SSH profile to contain at least one cipher and at least one MAC algorithm, "
+   }
+  ],
+  "affected_list": [
+   "Prisma SD-WAN ION 6.3",
+   "Prisma SD-WAN ION 6.2",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:NONE subsequent:NONE",
+  "I": "product:HIGH subsequent:NONE",
+  "A": "product:NONE subsequent:NONE",
+  "severity": "MEDIUM"
+ },
+ {
+  "ID": "CVE-2023-38802",
+  "threatSeverity": "",
+  "baseSeverity": "HIGH",
+  "baseScore": 8.2,
+  "AV": "NETWORK",
+  "PR": "NONE",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": " PAN-OS: Denial-of-Service (DoS) Vulnerability in BGP Software",
+  "product": [
+   "Cloud NGFW",
+   "PAN-OS",
+   "Prisma Access",
+   "Prisma SD-WAN ION"
+  ],
+  "version": [
+   "Prisma SD-WAN ION 6.2",
+   "Prisma SD-WAN ION 6.1",
+   "Prisma SD-WAN ION 5.6",
+   "Prisma Access ",
+   "PAN-OS 11.0",
+   "PAN-OS 10.2",
+   "PAN-OS 10.1",
+   "PAN-OS 9.1",
+   "PAN-OS 9.0",
+   "PAN-OS 8.1",
+   "Cloud NGFW "
+  ],
+  "affected": [
+   "< 6.2.3",
+   "< 6.1.5",
+   "",
+   "Customers whose most recent software upgrade was before 09/30",
+   "< 11.0.3",
+   "< 10.2.6",
+   "< 10.1.11",
+   "< 9.1.16-h3",
+   "< 9.0.17-h4",
+   "< 8.1.26",
+   ""
+  ],
+  "fixed": [
+   ">= 6.2.3",
+   ">= 6.1.5",
+   "All",
+   "Customers who have received a software upgrade or are using new software on or after 09/30",
+   ">= 11.0.3",
+   ">= 10.2.6",
+   ">= 10.1.11",
+   ">= 9.1.16-h3",
+   ">= 9.0.17-h4",
+   ">= 8.1.26",
+   "All"
+  ],
+  "date": "2023-09-13T16:00:00.000Z",
+  "updated": "2024-01-18T18:00:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "BGP software such as FRRouting FRR included as part of the PAN-OS, Prisma SD-WAN ION, and Prisma Access routing features enable a remote attacker to incorrectly"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "This issue is fixed in PAN-OS 8.1.26, PAN-OS 9.0.17-h4, PAN-OS 9.1.16-h3, PAN-OS 10.1.11, PAN-OS 10.2.6, PAN-OS 11.0.3, and all later PAN-OS versions.\n\nThis iss"
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "en",
+    "value": "You can prevent exploitation of this issue by inserting an unaffected BGP router—configured to drop the invalid BGP update instead of propagating it—between the"
+   }
+  ],
+  "affected_list": [
+   "Prisma SD-WAN ION 6.2",
+   "Prisma SD-WAN ION 6.1",
+   "PAN-OS 9.1.16-h2",
+   "PAN-OS 9.1.16-h1",
+   "PAN-OS 9.1.16",
+   "PAN-OS 9.1.15-h1",
+   "PAN-OS 9.1.15",
+   "PAN-OS 9.1.14-h4",
+   "PAN-OS 9.1.14-h3",
+   "PAN-OS 9.1.14-h2",
+   "PAN-OS 9.1.14-h1",
+   "PAN-OS 9.1.14",
+   "PAN-OS 9.1.13-h3",
+   "PAN-OS 9.1.13-h2",
+   "PAN-OS 9.1.13-h1",
+   "PAN-OS 9.1.13",
+   "PAN-OS 9.1.12-h3",
+   "PAN-OS 9.1.12-h2",
+   "PAN-OS 9.1.12-h1",
+   "PAN-OS 9.1.12",
+   "PAN-OS 9.1.11-h3",
+   "PAN-OS 9.1.11-h2",
+   "PAN-OS 9.1.11-h1",
+   "PAN-OS 9.1.11",
+   "PAN-OS 9.1.10",
+   "PAN-OS 9.1.9",
+   "PAN-OS 9.1.8",
+   "PAN-OS 9.1.7",
+   "PAN-OS 9.1.6",
+   "PAN-OS 9.1.5",
+   "PAN-OS 9.1.4",
+   "PAN-OS 9.1.3-h1",
+   "PAN-OS 9.1.3",
+   "PAN-OS 9.1.2-h1",
+   "PAN-OS 9.1.2",
+   "PAN-OS 9.1.1",
+   "PAN-OS 9.1.0-h3",
+   "PAN-OS 9.1.0-h2",
+   "PAN-OS 9.1.0-h1",
+   "PAN-OS 9.1.0",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:NONE subsequent:NONE",
+  "I": "product:NONE subsequent:NONE",
+  "A": "product:HIGH subsequent:NONE",
+  "severity": "HIGH"
+ },
+ {
+  "ID": "CVE-2023-0004",
+  "threatSeverity": "",
+  "baseSeverity": "MEDIUM",
+  "baseScore": 6.5,
+  "AV": "NETWORK",
+  "PR": "HIGH",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": "PAN-OS: Local File Deletion Vulnerability",
+  "product": [
+   "PAN-OS",
+   "Prisma Access",
+   "Cloud NGFW"
+  ],
+  "version": [
+   "Prisma Access ",
+   "PAN-OS 11.0",
+   "PAN-OS 10.2",
+   "PAN-OS 10.1",
+   "PAN-OS 10.0",
+   "PAN-OS 9.1",
+   "PAN-OS 9.0",
+   "PAN-OS 8.1",
+   "Cloud NGFW "
+  ],
+  "affected": [
+   "",
+   "",
+   "",
+   "< 10.1.6",
+   "< 10.0.11",
+   "< 9.1.15",
+   "< 9.0.17",
+   "< 8.1.24",
+   ""
+  ],
+  "fixed": [
+   "All",
+   "All",
+   "All",
+   ">= 10.1.6",
+   ">= 10.0.11",
+   ">= 9.1.15",
+   ">= 9.0.17",
+   ">= 8.1.24",
+   "All"
+  ],
+  "date": "2023-04-12T16:00:00.000Z",
+  "updated": "2023-04-19T04:40:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "A local file deletion vulnerability in Palo Alto Networks PAN-OS software enables an authenticated administrator to delete files from the local file system with"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "en",
+    "value": "This issue is fixed in PAN-OS 8.1.24, PAN-OS 9.0.17, PAN-OS 9.1.15, PAN-OS 10.0.11, PAN-OS 10.1.6, and all later PAN-OS versions."
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "en",
+    "value": "Customers with a Threat Prevention subscription can block attacks for this vulnerability by enabling Threat IDs 93274 and 93287 (Applications and Threats conten"
+   }
+  ],
+  "affected_list": [
+   "PAN-OS 10.1.5-h2",
+   "PAN-OS 10.1.5-h1",
+   "PAN-OS 9.1.14-h4",
+   "PAN-OS 9.1.14-h3",
+   "PAN-OS 9.1.14-h2",
+   "PAN-OS 9.1.14-h1",
+   "PAN-OS 9.1.14",
+   "PAN-OS 9.1.13-h3",
+   "PAN-OS 9.1.13-h2",
+   "PAN-OS 9.1.13-h1",
+   "PAN-OS 9.1.13",
+   "PAN-OS 9.1.12-h3",
+   "PAN-OS 9.1.12-h2",
+   "PAN-OS 9.1.12-h1",
+   "PAN-OS 9.1.12",
+   "PAN-OS 9.1.11-h3",
+   "PAN-OS 9.1.11-h2",
+   "PAN-OS 9.1.11-h1",
+   "PAN-OS 9.1.11",
+   "PAN-OS 9.1.10",
+   "PAN-OS 9.1.9",
+   "PAN-OS 9.1.8",
+   "PAN-OS 9.1.7",
+   "PAN-OS 9.1.6",
+   "PAN-OS 9.1.5",
+   "PAN-OS 9.1.4",
+   "PAN-OS 9.1.3-h1",
+   "PAN-OS 9.1.3",
+   "PAN-OS 9.1.2-h1",
+   "PAN-OS 9.1.2",
+   "PAN-OS 9.1.1",
+   "PAN-OS 9.1.0-h3",
+   "PAN-OS 9.1.0-h2",
+   "PAN-OS 9.1.0-h1",
+   "PAN-OS 9.1.0",
+   "PAN-OS 9.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "NONE",
+  "I": "HIGH",
+  "A": "HIGH",
+  "severity": "MEDIUM"
+ }
+]

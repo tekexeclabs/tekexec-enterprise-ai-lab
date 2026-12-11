@@ -1,0 +1,162 @@
+[
+ {
+  "ID": "CVE-2026-0343",
+  "threatSeverity": "MEDIUM",
+  "baseSeverity": "HIGH",
+  "baseScore": 8.6,
+  "threatScore": 6.1,
+  "AV": "NETWORK",
+  "PR": "HIGH",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": "PAN-OS: Authenticated Remote Code Execution (RCE)",
+  "product": [
+   "Cloud NGFW",
+   "PAN-OS",
+   "Prisma Access"
+  ],
+  "version": [
+   "Cloud NGFW",
+   "PAN-OS 12.2",
+   "PAN-OS 12.1",
+   "PAN-OS 11.2",
+   "PAN-OS 11.1",
+   "PAN-OS 10.2",
+   "Prisma Access"
+  ],
+  "affected": [
+   "None",
+   "< 12.2.4-h5",
+   "< 12.1.4-h16, < 12.1.7-h16, < 12.1.10-h7, < 12.1.11-h1",
+   "< 11.2.4-h26, < 11.2.7-h26, < 11.2.10-h20, < 11.2.13-h7, < 11.2.16-h4",
+   "< 11.1.4-h41, < 11.1.6-h43, < 11.1.7-h15, < 11.1.10-h39, < 11.1.13-h19, < 11.1.16-h8",
+   "< 10.2.7-h42, < 10.2.10-h46, < 10.2.13-h30, < 10.2.16-h15, < 10.2.18-h16",
+   "None"
+  ],
+  "fixed": [
+   "All",
+   ">= 12.2.4-h5",
+   ">= 12.1.4-h16 (ETA: 12/16), >= 12.1.7-h16, >= 12.1.10-h7, >= 12.1.11-h1",
+   ">= 11.2.4-h26 (ETA: 12/16), >= 11.2.7-h26, >= 11.2.10-h20 (ETA: 12/16), >= 11.2.13-h7 (ETA: 12/16), >= 11.2.16-h4",
+   ">= 11.1.4-h41 (ETA: 12/16), >= 11.1.6-h43, >= 11.1.7-h15 (ETA: 12/16), >= 11.1.10-h39, >= 11.1.13-h19, >= 11.1.16-h8",
+   ">= 10.2.7-h42 (ETA: 12/16), >= 10.2.10-h46, >= 10.2.13-h30 (ETA: 12/16), >= 10.2.16-h15 (ETA: 12/16), >= 10.2.18-h16",
+   "All"
+  ],
+  "date": "2026-12-09T22:20:00.000Z",
+  "updated": "2026-12-11T17:30:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "A remote code execution (RCE) vulnerability in the Palo Alto Networks PAN-OS® software enables an authenticated administrator with network access to execute arb"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "eng",
+    "value": "VERSION           MINOR VERSION                SUGGESTED SOLUTION\nCloud NGFW                                     No action needed.\nPAN-OS 12.2       12.2.0 thro"
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "eng",
+    "value": "No known workarounds exist for this issue.\n\nCustomers with a Threat Prevention subscription are provided with limited coverage against this vulnerability by ena"
+   }
+  ],
+  "affected_list": [
+   "PAN-OS 12.2.4-h2",
+   "PAN-OS 12.2.4-h1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:HIGH subsequent:LOW",
+  "I": "product:HIGH subsequent:LOW",
+  "A": "product:HIGH subsequent:LOW",
+  "severity": "MEDIUM"
+ },
+ {
+  "ID": "PAN-SA-2026-0016",
+  "threatSeverity": "HIGH",
+  "baseSeverity": "CRITICAL",
+  "baseScore": 9.4,
+  "threatScore": 7.6,
+  "AV": "NETWORK",
+  "PR": "NONE",
+  "UI": "ACTIVE",
+  "AC": "LOW",
+  "title": "Chromium: Monthly Vulnerability Update (December 2026)",
+  "product": [
+   "Prisma Browser"
+  ],
+  "version": [
+   "Prisma Browser"
+  ],
+  "affected": [
+   "< 157.19.5.51"
+  ],
+  "fixed": [
+   ">= 158.19.5.89"
+  ],
+  "date": "2026-12-09T22:20:00.000Z",
+  "updated": "2026-12-09T22:20:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "Palo Alto Networks incorporated the following Chromium security fixes into our products:\n\n * https://chromereleases.googleblog.com/2025/10/stable-channel-update"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "eng",
+    "value": "CVE              PRISMA BROWSER\nCVE-2026-13774   150.41.2.115\nCVE-2026-13775   150.41.2.115\nCVE-2026-13776   150.41.2.115\nCVE-2026-13777   150.41.2.115\nCVE-2026"
+   }
+  ],
+  "work_around": [
+   {
+    "lang": "eng",
+    "value": "No known workarounds exist for this issue."
+   }
+  ],
+  "affected_list": [
+   "Prisma Browser 152.8.0",
+   "Prisma Browser 152.8.1"
+  ],
+  "show_cvss_in_header": true,
+  "C": "product:HIGH subsequent:HIGH",
+  "I": "product:HIGH subsequent:HIGH",
+  "A": "product:HIGH subsequent:HIGH",
+  "severity": "HIGH"
+ },
+ {
+  "ID": "PAN-SA-2026-0015",
+  "threatSeverity": "INFORMATIONAL",
+  "baseSeverity": "INFORMATIONAL",
+  "baseScore": 0,
+  "threatScore": 0,
+  "AV": "NETWORK",
+  "PR": "NONE",
+  "UI": "NONE",
+  "AC": "LOW",
+  "title": "Security Bulletin: OSS CVEs Fixed in PAN-OS",
+  "product": [
+   "PAN-OS"
+  ],
+  "date": "2026-11-25T00:10:00.000Z",
+  "updated": "2026-11-25T00:10:00.000Z",
+  "problem": [
+   {
+    "lang": "en",
+    "value": "The Palo Alto Networks Product Security Assurance team has evaluated the following open source software (OSS) CVEs that affect PAN-OS and has fixed them in PAN-"
+   }
+  ],
+  "solution": [
+   {
+    "lang": "eng",
+    "value": "The OSS CVEs are fixed in the respective PAN-OS versions listed in the above table.\n"
+   }
+  ],
+  "show_cvss_in_header": false,
+  "C": "product:NONE subsequent:NONE",
+  "I": "product:NONE subsequent:NONE",
+  "A": "product:NONE subsequent:NONE",
+  "severity": "INFORMATIONAL"
+ }
+]
