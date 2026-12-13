@@ -23,6 +23,7 @@ Every version must parse as PAN-OS and belong to the row's branch.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
@@ -94,7 +95,11 @@ def _score(item: dict, key: str) -> float | None:
     value = item.get(key)
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None
-    return float(value)
+    try:
+        score = float(value)
+    except OverflowError:  # a huge JSON integer
+        return None
+    return score if math.isfinite(score) else None
 
 
 def parse_advisory(item: object) -> Advisory:
@@ -243,8 +248,10 @@ def match(rng: BranchRange, version: Version, platform: str | None = None) -> st
         return UNKNOWN
     if not hit:
         return NOT_AFFECTED
-    if rng.platforms and platform is not None and platform not in rng.platforms:
-        return OTHER_PLATFORM
+    if rng.platforms and platform is not None:
+        wanted = platform.casefold()  # "pa-220" must not read as another platform
+        if wanted not in (p.casefold() for p in rng.platforms):
+            return OTHER_PLATFORM
     return AFFECTED
 
 

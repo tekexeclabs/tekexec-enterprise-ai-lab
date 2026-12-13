@@ -24,6 +24,23 @@ hello_inventory row into a product key, parsed version parts (PAN-OS hotfix `-hN
 throttle, train, rebuild and respin letters), a comparable ordering and a list of NVD CPE 2.3
 candidates. Standard library only, no imports from `sensor`, and nothing on mon1 calls it yet.
 
+Version 0.4.0 adds **KNOW-02**: the Palo Alto Networks advisories that affect a PAN-OS version.
+Run it from `watchstander/` on the dev machine (or later the console), **not on mon1**:
+
+```sh
+uv run python -m console.know.feeds.panos_adv --version 9.1.15-h1 --platform PA-220
+```
+
+It reads the public `https://security.paloaltonetworks.com/json` feed (User-Agent
+`know-feed-client/1.0`, or `--user-agent`) and keeps the raw items in
+`~/.cache/watchstander/know` (or `--cache-dir`). `--offline` uses only that cache. If a refresh
+fails, the old cache is kept and shown as `stale=yes`; a cache older than 24 h is also stale.
+- **RESULT:** `affected`; `other-platform` (the version matches, but the advisory names other
+  platforms: read these, because names are compared literally and `PA-800` does not match
+  `PA-820`); or `unknown` (the feed's text was not understood: check it by hand).
+- **Exit code:** 0 ok; 1 stale data, any unknown, or cache not written; 2 no data or bad
+  arguments.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
