@@ -148,6 +148,9 @@ umask is 077. Exceptions are reported as short classes, never as text.
   `redaction-failed (detector=blob)` and wrote nothing.
 - **Must check:** whether superreader output includes `phash` and `-AQ==` values. The engine
   assumes it does.
+- **Fact (mon1, 2026-12-09, 0.2.2):** yes: the running config held 2 `phash` values and 3
+  secret-named fields; all were redacted, and a search for `-AQ==`, `$N$` hashes and private
+  keys across the saved files found 0.
 - **Assumption:** the config log reply layout (`result/job`, `result/job/status`,
   `result/log/logs/entry`) and its field names. The 9.1 doc pages show neither. The mon1 run
   on 2026-12-08 found 200 entries at this layout; the field names are still unverified.

@@ -5,6 +5,8 @@ from lab devices. This first piece is task **SEN-01 "hello inventory"**, the mil
 one screen showing FW1, SW1, the SRV1 iDRAC and SRV1 Proxmox with model, software version,
 status and last-seen time.
 
+The console code (starting with the vulnerability-triage module, `console/know/`) runs on the laptop for now and later in the cloud console; it never runs on mon1.
+
 Version 0.2.0 adds **SEN-02 / SEN-07**: `python -m sensor.fw1_snapshot` collects FW1's system
 info, running config and config log, redacts them in memory, and stores only the redacted
 output, root-only, in `/var/lib/watchstander/fw1/`. See
@@ -200,18 +202,14 @@ addresses are in some replies; they are never printed, logged or stored (enforce
   HTTP status and PAN-OS status/code/msg to stderr for debugging; it never affects the table.
 - On mon1 the diagnostic logged `http=400 panos_status=error panos_code=400
   msg=Illegal parameter [request]`. Cause: the `cmd` XML was malformed (`<info>` was never
-  closed). Fixed in the SEN-01 follow-up; the fix is not yet re-run on mon1.
+  closed). Fixed in the SEN-01 follow-up; re-run on mon1 on Dec 7, 2026: `http=200 panos_status=success`.
 - paramiko 5.x removed `diffie-hellman-group14-sha1` and `ssh-rsa`; paramiko 4.0 implements and
   offers both, plus `aes256-cbc` (checked against the installed packages on Dec 6, 2026).
 
-**Must check:**
-
-- **Must check:** whether mon1 can download from PyPI and clone from GitHub through FW1. mon1's
-  internet egress is limited to the App-IDs dns, web-browsing, ssl and apt-get. Use Option B
-  below if either is blocked.
-- **Must check:** each run on mon1 logs `sw1 ssh negotiated: hostkey=... cipher=...`. The first
-  run showed `hostkey=ssh-rsa cipher=aes128-cbc`. The kex is not logged: paramiko 4.x does not
-  keep it after the handshake.
+- Fact (Dec 6, 2026): mon1 downloads from PyPI; GitHub is blocked by FW1's App-ID allow list on
+  purpose, so Option A works and code arrives as a wheel copied through pi1.
+- Fact: each run logs `sw1 ssh negotiated: hostkey=ssh-rsa cipher=aes128-cbc`; the key exchange
+  isn't logged because paramiko 4.x doesn't keep it after the handshake.
 
 ## Install on mon1
 
@@ -401,11 +399,13 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
 - No history: `last_seen` covers this run only.
 - **FW1 snapshot:** usernames inside kept names (for example a rule called `allow-bob-laptop`)
   are not pseudonymised. Only the snapshot's latest run is kept. Superreader access to all
-  three calls is confirmed on mon1 (2026-12-08). Must check on mon1:
-  - the config log field names (the job layout returned 200 entries on mon1)
-  - that 0.2.2 passes the final check on FW1 (0.2.1 located the 0.2.0 `detector=blob` hit:
-    two unrecognised tag paths in `manifest.json`, 40 and 43 characters, mon1 2026-12-08)
-  - whether FW1's untrust address is static or set by DHCP
+  three calls is confirmed on mon1 (2026-12-08). Checked on mon1 (Dec 9, 2026): the config log
+  uses `logs/entry` with about 20 fields; 0.2.2 passed the final check and saved the first
+  snapshot (two independent leak checks found nothing); FW1's untrust address is most likely set
+  by DHCP (no untrust or home-network redactions were needed; not confirmed, and the leak checks
+  prove safety either way). Default-deny also blacks out fields later modules need (version
+  fields, the config log's change path and preview, address and service objects); a reviewed
+  allow-list for structural fields is planned before the change-watchdog module.
 
   See ADR 0002.
 
