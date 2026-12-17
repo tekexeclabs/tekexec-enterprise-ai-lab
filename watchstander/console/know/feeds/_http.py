@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import httpx
@@ -27,6 +27,9 @@ LAST_MODIFIED_RE = re.compile(
 _CONDITIONAL = ("if-none-match", "if-modified-since")
 
 Sleep = Callable[[float], None]
+# Optional per-feed hook (KNOW-04): (status, headers) of a non-200 reply -> a FeedError to raise,
+# or None for the default handling. It must return a short class, never header or body text.
+Classify = Callable[[int, httpx.Headers], "FeedError | None"]
 
 
 class FeedError(Exception):
@@ -64,9 +67,17 @@ def client(user_agent: str, transport: httpx.BaseTransport | None) -> httpx.Clie
 
 
 def get(
-    session: httpx.Client, url: str, *, max_bytes: int, headers: dict[str, str] | None = None
+    session: httpx.Client,
+    url: str,
+    *,
+    max_bytes: int,
+    headers: dict[str, str] | None = None,
+    classify: Classify | None = None,
 ) -> Reply:
-    """One GET. A 304 is accepted only if `headers` holds a conditional header."""
+    """One GET. A 304 is accepted only if `headers` holds a conditional header.
+
+    `classify`, if given, is asked first about any non-200 reply (see Classify).
+    """
     headers = headers or {}
     conditional = any(name.lower() in _CONDITIONAL for name in headers)
     try:
@@ -75,6 +86,9 @@ def get(
             if status == 304 and conditional:
                 return Reply(304, b"", response.headers)
             if status != 200:
+                special = classify(status, response.headers) if classify else None
+                if special is not None:
+                    raise special
                 retry = status == 429 or status >= 500
                 raise FeedError(f"http-{status}", retry, _retry_after(response))
             mime = response.headers.get("content-type", "").split(";")[0].strip().lower()
@@ -94,8 +108,11 @@ def get(
         raise FeedError("parse") from exc
 
 
-def with_retries[T](call: Callable[[], T], sleep: Sleep) -> T:
-    """Run `call`, retrying FeedErrors marked retry (up to ATTEMPTS in all)."""
+def with_retries[T](call: Callable[[], T], sleep: Sleep, waits: Sequence[float] = WAITS) -> T:
+    """Run `call`, retrying FeedErrors marked retry (up to ATTEMPTS in all).
+
+    `waits[n]` is the pause after the (n+1)-th failure; it needs ATTEMPTS - 1 entries.
+    """
     for attempt in range(1, ATTEMPTS + 1):
         try:
             return call()
@@ -103,5 +120,5 @@ def with_retries[T](call: Callable[[], T], sleep: Sleep) -> T:
             # A server that asks for a longer pause than we allow gets no early retry.
             if not exc.retry or attempt == ATTEMPTS or exc.retry_after > MAX_RETRY_AFTER:
                 raise
-            sleep(max(WAITS[attempt - 1], exc.retry_after))
+            sleep(max(waits[attempt - 1], exc.retry_after))
     raise AssertionError("unreachable")
