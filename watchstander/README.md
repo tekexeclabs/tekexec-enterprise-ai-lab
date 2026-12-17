@@ -78,6 +78,88 @@ uv run python -m console.know.enrich --version 9.1.15-h1 --platform PA-220   # [
   not to `If-None-Match` alone; sync sends both. The EPSS API's default `limit` is 100 (header
   `x-limit: 100`), so sync always sets `limit` and checks `total`.
 
+Version 0.6.0 adds **KNOW-04**: an NVD CVE API 2.0 connector and a cross-check report. Run it
+from `watchstander/` on the laptop, **not on mon1**. The NVD API key is read from the
+environment variable `NVD_API_KEY`; uv loads it from the git-ignored `watchstander/.env` file,
+with no new dependency:
+
+```sh
+uv run --env-file .env python -m console.know.crosscheck --panos 9.1.15-h1 --platform PA-220 \
+    --ios "15.0(2)SE10a" --idrac8 2.86.86.86 --pve 9.3.1          # [--offline]
+uv run --env-file .env python -m console.know.sync --nvd paloaltonetworks:pan-os=9.1.15-h1
+```
+
+- **What it asks NVD** (`https://services.nvd.nist.gov/rest/json/cves/2.0`):
+  - PAN-OS, both iDRAC8 product names and Proxmox VE: every CVE listed for the product
+    (`virtualMatchString=cpe:2.3:o:paloaltonetworks:pan-os`, no version). Each record's
+    `configurations` are judged locally with the KNOW-01 ordering (`feeds/nvd_config.py`).
+  - Also NVD's own match for the KNOW-01 CPE (`cpeName=...`), shown as `NVD_MATCH`.
+  - **SW1 IOS: only `cpeName`**. The result is NVD's own match; Cisco openVuln (KNOW-03) will
+    become the IOS authority.
+  - For PAN-OS CVEs that Palo Alto lists but the product query did not return: one `cveIds=`
+    lookup, to give the reason.
+- **Results:** `affected`, `not-affected`, `conditional` or `unknown`.
+  - `conditional`: the configuration needs another product we can't see (an `AND` with a
+    hardware platform, or a component running on our product).
+  - A range bound or version that does not parse is `unknown`, never `not-affected`.
+  - PAN-OS update field: `-` = no hotfix, `hN` = that hotfix, `*` = any hotfix.
+  - PAN-OS two-part bounds such as `7.1` (common in older NVD records) are compared at
+    major.minor only, never read as `7.1.0`: 9.1 against an end of `7.1` or a start of `10.0`
+    is decided; an equal major.minor (9.1 against `9.1`) stays `unknown` (NOTE
+    `two-part-bound`). Each bound gives yes, no or unknown, and one definite "no" decides.
+  - NOTE `ordering-differs`: our result and NVD's `cpeName` match disagree.
+- **crosscheck** prints:
+  - for PAN-OS, the groups `both` / `nvd-only` / `vendor-only` / `unknown`, with a reason
+    (`vendor-feed-no-row`, `nvd-open-start-range`, `vendor-other-platform`,
+    `vendor-not-affected`, `nvd-no-product-cpe`, `nvd-not-affected`, `not-analyzed:<status>`,
+    `not-in-nvd`, ...);
+  - unranked sections (CVE ID order) for SW1, iDRAC8 and Proxmox;
+  - the footer `api-key=present|absent` and NVD's notice: "This product uses data from the NVD
+    API but is not endorsed or certified by the NVD."
+  - **Exit code:** 0 ok; 1 stale data, a failed query, a cache not written, or any `unknown` or
+    `conditional` row; 2 no data or bad arguments.
+- **sync** refreshes every cached NVD query (`~/.cache/watchstander/know/nvd/*.json`) plus the
+  queries for each `--nvd KEY=VERSION`. It prints an `nvd:` line only when there are NVD
+  queries, so a sync without NVD looks as in 0.5.0. A failed query makes the run degraded
+  (exit 1).
+- **API key:**
+  - Sent as given, only in the `apiKey` header. It never goes into a URL, log line, cache file
+    or error, and `api-key=present|absent` is all that is ever printed about it.
+  - No key: requests are 6.5 s apart (NVD: 5 requests per rolling 30 s). With a key: 1.0 s
+    (50 per 30 s).
+  - A key NVD rejects (404 `message: Invalid apiKey.`) is reported as `api-key-invalid`. There
+    is no retry and no silent retry without the key; the stale cache is used if there is one
+    (exit 1), otherwise exit 2.
+- **Rate limits and failures:** 403, 429 and 5xx are retried twice, 35 s apart (NVD does not
+  document which status it uses when over the limit). Every page is checked: `startIndex`, a
+  `totalResults` that matches page 1, and the item count. A run that fails leaves the cache
+  as it was.
+- **Cache:** one JSON file per query, raw records, 24 h until stale. A cache younger than 2 h is
+  used without a request (NVD best practice). NVD sends no ETag or Last-Modified, so a refresh
+  is always a full fetch.
+- **Size limit:** the largest reply recorded on 2026-12-16 was **7,745,170 bytes** (the `cpeName`
+  reply for IOS 15.0(2)SE10a, 101 CVEs). The full PAN-OS product reply was 2,685,420 bytes
+  (239 CVEs). The per-page limit is 32 MiB, about 4x the largest.
+- **Facts (verified 2026-12-16):**
+  - From the NVD developer pages (read from the site's own script bundle, because the pages
+    load their text with JavaScript): endpoint, `apiKey` header, rate limits, 2,000 results
+    per page maximum, the `cpeName`/`virtualMatchString` rules, and the notice.
+  - From NVD's JSON schema: the field names (`cvssMetricV31`/`V40`/`V30`/`V2`,
+    `type` Primary/Secondary, `versionStart*`/`versionEnd*`).
+  - From live requests without a key:
+    - no ETag or Last-Modified;
+    - 404 plus a `message` header for a bad key or parameter;
+    - `cpeName` also matches ranges for versions missing from the CPE dictionary;
+    - `virtualMatchString` **with** a version gave wrong answers both ways, so it is not used;
+    - the escaped IOS parentheses, sent as `15.0%5C%282%5C%29se10a`, return the same 101 CVEs
+      as the recording that sent literal parentheses (live crosscheck run with the key);
+    - NVD does **not** treat Proxmox `7.2-3` as `7.2.3` (KNOW-01 does).
+- **Primary CVSS:** v3.1, then v4.0, v3.0, v2. Within one version: NVD's own Primary score, then
+  any Primary, then Secondary. The `VER` column says which version was used.
+- **Assumption:** NVD uses 403 or 429 when over the limit (not documented; both handled).
+- **Known gap:** CVEs that NVD has not analysed have no CPEs, so no CPE query finds them.
+- **Daily run:** console worker later; laptop now, through `console.know.sync` (as KEV/EPSS).
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -385,4 +467,12 @@ optionally delete the two new cache folders. The KNOW-02 cache files are unchang
 
 ```sh
 rm -rf ~/.cache/watchstander/know/kev ~/.cache/watchstander/know/epss
+```
+
+To roll back 0.6.0 (KNOW-04, laptop only): revert the PR, and optionally delete the NVD cache
+folder. The KNOW-02, KEV and EPSS caches are unchanged by 0.6.0. `.env` can stay: nothing reads
+it unless `--env-file` is given.
+
+```sh
+rm -rf ~/.cache/watchstander/know/nvd
 ```

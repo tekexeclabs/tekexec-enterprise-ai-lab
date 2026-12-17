@@ -1,0 +1,622 @@
+{
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2026-12-17T01:36:21.396",
+ "resultsPerPage": 3,
+ "startIndex": 0,
+ "totalResults": 3,
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2009-2051",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2009-08-27T17:00:00.953",
+    "lastModified": "2026-06-16T23:08:39.720",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Cisco IOS 12.2 through 12.4 and 15.0 through 15.1, Cisco IOS XE 2.5.x and 2.6.x before 2.6.1, and Cisco Unified Communications Manager (aka CUCM, formerly CallManager) 4.x, 5.x before 5.1(3g), 6.x before 6.1(4), and 7.x before 7.1(2) allow remote attackers to cause a denial of service (device reload or voice-services outage) via a malformed SIP INVITE message that triggers an improper call to the sipSafeStrlen function, aka Bug IDs CSCsz40392 and CSCsz43987."
+     },
+     {
+      "lang": "es",
+      "value": "Cisco Unified Communications Manager (tambi\u00e9n conocido como CUCM, formalmente CallManager) v4.x, v5.x anteriores a v5.1(3g), v6.x anteriores v6.1(4), y v7.x anteriores v7.1(2) permite a los atacantes remotos causar una denegaci\u00f3n de servicio (parada del servicio de voz) a trav\u00e9s de mensajes malformados SIP INVITE que lanzan una llamada incorrecta a la funci\u00f3n sipSafeStrlen, tambi\u00e9n conocida como Bug ID CSCsz40392."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+        "baseScore": 7.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-Other"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:unified_communications_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "5.0",
+          "versionEndExcluding": "5.1\\(3g\\)",
+          "matchCriteriaId": "B48B0779-7796-45D2-8967-459F562A6243"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:unified_communications_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "6.1\\(1\\)",
+          "versionEndExcluding": "6.1\\(4\\)",
+          "matchCriteriaId": "98AF7F97-8702-4E7B-BDE4-BD5A3114FDF4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:unified_communications_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "7.1",
+          "versionEndExcluding": "7.1\\(2\\)",
+          "matchCriteriaId": "96DB29BF-9A40-4591-BE41-C519B86C2EEF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "12.2",
+          "versionEndIncluding": "12.4",
+          "matchCriteriaId": "FBB64D7E-7C96-4A3D-BA83-60EE8D5DFB21"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.0",
+          "versionEndIncluding": "15.1",
+          "matchCriteriaId": "537031DB-5ADF-475E-BFFA-9092652BF2B6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.5.0",
+          "versionEndIncluding": "2.6.1",
+          "matchCriteriaId": "2DEE9D2D-BE50-4216-8F7E-CB6F46880E08"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://osvdb.org/57453",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Broken Link"
+      ]
+     },
+     {
+      "url": "http://secunia.com/advisories/36498",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://secunia.com/advisories/36499",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080af2d11.shtml",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080b4a30f.shtml",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/36152",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.securitytracker.com/id?1022775",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://osvdb.org/57453",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Broken Link"
+      ]
+     },
+     {
+      "url": "http://secunia.com/advisories/36498",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://secunia.com/advisories/36499",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080af2d11.shtml",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080b4a30f.shtml",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/36152",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.securitytracker.com/id?1022775",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2000-0486",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2000-05-30T04:00:00.000",
+    "lastModified": "2026-06-16T21:51:50.270",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Buffer overflow in Cisco TACACS+ tac_plus server allows remote attackers to cause a denial of service via a malformed packet with a long length field."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:P",
+        "baseScore": 5.0,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 10.0,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-Other"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5802E2D8-7069-474C-826F-AEE7B50BFE34"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:tacacs\\+:f4.0.2alpha:*:*:*:*:*:*:*",
+          "matchCriteriaId": "87DF1CE3-048E-49E4-86F0-FBC92BB81901"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:tacacs\\+:f4.0.3alpha:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D28D4B48-AF91-48B0-97D3-876E8E52D7D0"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2000-05/0369.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2000-05/0370.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/1293",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "https://exchange.xforce.ibmcloud.com/vulnerabilities/4985",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2000-05/0369.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2000-05/0370.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/1293",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "https://exchange.xforce.ibmcloud.com/vulnerabilities/4985",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2006-3906",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2006-07-27T22:04:00.000",
+    "lastModified": "2026-06-16T22:28:03.097",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Internet Key Exchange (IKE) version 1 protocol, as implemented on Cisco IOS, VPN 3000 Concentrators, and PIX firewalls, allows remote attackers to cause a denial of service (resource exhaustion) via a flood of IKE Phase-1 packets that exceed the session expiration rate. NOTE: it has been argued that this is due to a design weakness of the IKE version 1 protocol, in which case other vendors and implementations would also be affected."
+     },
+     {
+      "lang": "es",
+      "value": "Protocolo Internet Key Exchange (IKE) version 1, implementado para Cisco IOS, VPN 3000 Concentrators, y PIX firewalls, permite a atacantes remotos provocar denegaci\u00f3n de servicio (agotamiento de recursos) a trav\u00e9s de un flood de paquetes IKE Phase-1 que exceden el ratio de expiraci\u00f3n de la sesi\u00f3n. NOTA: se ha indicado que esto es debido a un dise\u00f1o debil del protocolo IKe version 1, en cuyo caso otros vendedores e implementaciones podr\u00edan verse afectados."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:P",
+        "baseScore": 5.0,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 10.0,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-Other"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5802E2D8-7069-474C-826F-AEE7B50BFE34"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:h:cisco:vpn_3001_concentrator:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "786346D5-13D8-45C9-B91D-C2AACF675377"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:h:cisco:vpn_3015_concentrator:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0A512328-2FD0-4B1D-9327-A13A0BCE9C0D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:h:cisco:vpn_3020_concentrator:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D5D50FE2-A4E6-4EF4-A91C-88FB0AF6CCB4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:h:cisco:vpn_3030_concentator:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6548F964-B8EE-4B39-87CF-99743D41C42C"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:pix_asa_ids:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "701810DC-0A46-4D01-90BD-03AAF277E4DE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:pix_firewall:6.2.2_.111:*:*:*:*:*:*:*",
+          "matchCriteriaId": "ECBC761F-A8F5-4CD8-B19C-5CE8FFC58FDD"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:pix_firewall:6.2.3_\\(110\\):*:*:*:*:*:*:*",
+          "matchCriteriaId": "900DC321-4CEF-4810-8247-B82FE93F48BF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:pix_firewall:6.3.3_\\(133\\):*:*:*:*:*:*:*",
+          "matchCriteriaId": "422F8E64-2376-4E82-A1A2-916BFB7172AB"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2006-07/0531.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://securityreason.com/securityalert/1293",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://securitytracker.com/id?1016582",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.cisco.com/en/US/tech/tk583/tk372/tsd_technology_security_response09186a00806f33d4.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.nta-monitor.com/posts/2006/07/cisco-concentrator-dos.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.osvdb.org/29068",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.securityfocus.com/archive/1/441203/100/0/threaded",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/19176",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "https://exchange.xforce.ibmcloud.com/vulnerabilities/27972",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "https://oval.cisecurity.org/repository/search/definition/oval%3Aorg.mitre.oval%3Adef%3A5299",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://archives.neohapsis.com/archives/bugtraq/2006-07/0531.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://securityreason.com/securityalert/1293",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://securitytracker.com/id?1016582",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.cisco.com/en/US/tech/tk583/tk372/tsd_technology_security_response09186a00806f33d4.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.nta-monitor.com/posts/2006/07/cisco-concentrator-dos.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.osvdb.org/29068",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.securityfocus.com/archive/1/441203/100/0/threaded",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/19176",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "https://exchange.xforce.ibmcloud.com/vulnerabilities/27972",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "https://oval.cisecurity.org/repository/search/definition/oval%3Aorg.mitre.oval%3Adef%3A5299",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     }
+    ]
+   }
+  }
+ ]
+}
