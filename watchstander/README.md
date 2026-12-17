@@ -41,6 +41,43 @@ fails, the old cache is kept and shown as `stale=yes`; a cache older than 24 h i
 - **Exit code:** 0 ok; 1 stale data, any unknown, or cache not written; 2 no data or bad
   arguments.
 
+Version 0.5.0 adds **KNOW-05**: CISA KEV and FIRST EPSS, synced into the same cache and joined
+with the KNOW-02 list. Run from `watchstander/` on the laptop, **not on mon1**:
+
+```sh
+uv run python -m console.know.sync            # [--cve CVE-2024-3400 ...] [--offline]
+uv run python -m console.know.enrich --version 9.1.15-h1 --platform PA-220   # [--offline]
+```
+
+- **sync** refreshes the KEV catalog (one GET of
+  `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`,
+  conditional on the cached copy), collects the CVE IDs from every cached
+  `panos_adv/*.json` plus `--cve`, and fetches their scores from
+  `https://api.first.org/data/v1/epss` (at most 100 CVEs and 1900 URL characters per request).
+  It prints one `kev:` and one `epss:` line. **Exit code:** 0 ok; 1 degraded (stale, a cache not
+  written, malformed KEV rows, a failed or partial EPSS refresh, CVEs without an EPSS lookup);
+  2 no usable data or bad arguments.
+- **enrich** refreshes the advisories and runs the same sync (or, with `--offline`, reads the
+  caches), then prints `ID RESULT SEVERITY SCORE KEV KEV_ADDED KEV_DUE RANSOMWARE EPSS PCTL
+  EPSS_DATE NOTE`. Rows keep the KNOW-02 order (CVSS score, then ID), which is **not a priority
+  order**. The footer gives the KEV `catalogVersion`/`dateReleased`, `fetched_at` and `stale` of
+  each source, the PAN-SA IDs that have no CVE (so no KEV or EPSS), and counts. **Exit code** as
+  KNOW-02; an unknown KEV or EPSS answer counts as unknown.
+- **Unknown is never safe:** `KEV` is `yes`, `no` or `unknown` (no catalog, or the CVE is named in
+  a malformed row: NOTE `kev-malformed-row`). A CVE without an EPSS score shows `unknown` with
+  NOTE `epss-not-in-epss`, `epss-not-looked-up` or `epss-malformed`, never `0`. `RANSOMWARE` is
+  KEV's `knownRansomwareCampaignUse`: `Known`, `Unknown`, or `?` for any other value.
+- **Failures:** an EPSS refresh writes the cache only if every batch succeeded; otherwise the old
+  cache is used and shown as stale. A KEV reply whose `count` differs from its rows is treated as
+  truncated and rejected. Logs go to stderr as short classes (`kev: refresh failed (timeout)`,
+  `epss: batch 2 of 3 failed (http-503)`).
+- **Daily run:** the future hook is a scheduled console-worker job that calls `sync.main()`
+  (architecture doc 03), not a timer on mon1. Until the console exists, run sync by hand on the
+  laptop.
+- **Fact (verified 2026-12-16 with curl):** the KEV feed answers 304 to `If-Modified-Since`, but
+  not to `If-None-Match` alone; sync sends both. The EPSS API's default `limit` is 100 (header
+  `x-limit: 100`), so sync always sets `limit` and checks `total`.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -342,3 +379,10 @@ sudo rm -f /etc/watchstander/pseudonym.key     # optional; new key = new pseudon
 ```
 
 0.1.0 has no `fw1_snapshot`. `hello_inventory` behaves the same in both versions.
+
+To roll back 0.5.0 (KNOW-05, laptop only; nothing on mon1 runs console code): revert the PR, and
+optionally delete the two new cache folders. The KNOW-02 cache files are unchanged by 0.5.0.
+
+```sh
+rm -rf ~/.cache/watchstander/know/kev ~/.cache/watchstander/know/epss
+```
