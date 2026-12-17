@@ -11,7 +11,7 @@ Builds on: [SW1 VLAN notes](sw1-vlans.md) and [IP plan v1](ip-plan.md)
 | Hostname `SW1` | Matches the lab's device tags and diagrams |
 | `no ip domain-lookup` | A mistyped command no longer freezes the console while the switch looks it up as a hostname |
 | `ip domain-name lab.home.arpa` | Required before SSH keys can be generated. `home.arpa` is reserved for home networks |
-| Enable secret and a local admin account | Privileged mode and every login now need credentials (kept in our password manager) |
+| Enable secret and a local admin account | Privileged mode and every login now need credentials (kept privately, never in this repository) |
 | RSA 2048 keys, `ip ssh version 2` | Encrypted remote management |
 | VTY lines 0–15: `login local`, `transport input ssh`, 10-minute idle timeout | Remote access by SSH only, with a named account |
 | Console: `login local`, 15-minute idle timeout | Physical access also needs the account |
@@ -27,7 +27,7 @@ Builds on: [SW1 VLAN notes](sw1-vlans.md) and [IP plan v1](ip-plan.md)
 | Gi0/2 | pi1 (jump box) | 10 MGMT | Access, portfast, on |
 | Gi0/3–24 | Unused | 999 UNUSED | Shut down |
 
-As configured on Day 5. Gi0/3, Gi0/4 and Gi0/5 were brought into use on Days 8 and 12; current state: [lab cabling](lab-cabling.md).
+As configured on Day 5. Gi0/3, Gi0/4 and Gi0/5 were brought into use on Days 8 and 12, and Gi0/6 on Day 21 (trunk since Day 24); current state: [lab cabling](lab-cabling.md).
 
 ## Commands (credentials replaced with placeholders)
 
@@ -88,10 +88,23 @@ Host sw1
 
 Every other SSH connection keeps modern defaults. This is acceptable only because SW1's management address sits on an isolated management VLAN.
 
+## Day 25: read-only account for the monitoring sensor
+
+A local account at privilege level 5 that may run only `show running-config view full`, `show logging` and `show interfaces status` (IOS adds the parent `show` commands itself). Configuration mode is refused for it (verified). Only mon1 can reach SW1's SSH for it, through the logged FW1 rule `allow-mon1-ssh-sw1`. Safety copy first: `flash:sw1-before-day25.cfg`; saved to startup-config.
+
+```
+privilege exec level 5 show running-config view full
+privilege exec level 5 show logging
+privilege exec level 5 show interfaces status
+username <sensor-account> privilege 5 algorithm-type scrypt secret <sensor-password>
+```
+
+Lesson: at level 5, plain `show running-config` shows almost nothing; `view full` shows the whole configuration.
+
 ## Known gaps
 
-- On Day 5 the secrets were stored as type 5 (MD5) hashes. On Day 7 (Oct 31, 2026) both credentials were rotated after an exposure and are now stored as type 9 (scrypt), the strongest this release supports; values are kept in a password manager only.
-- No battery-backed clock or time source yet: the clock resets at every reboot. pi1 becomes its time source ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)).
+- On Day 5 the secrets were stored as type 5 (MD5) hashes. On Day 7 (Oct 31, 2026) both credentials were rotated after an exposure and are now stored as type 9 (scrypt), the strongest this release supports; values are kept privately, never in this repository.
+- Time: since Day 24, SW1 syncs from pi1 (`ntp server 10.20.10.10`), uses Eastern time with daylight saving, and stamps logs with milliseconds and the time zone ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)). It still has no battery-backed clock, so it corrects itself from pi1 after each boot.
 - Default gateway 10.20.10.1 (FW1) set on Day 8.
 - The IP domain name is `lab.home.arpa` (set only so SSH keys could be generated); the lab's DNS domain is now `lab.internal` (ADR 0001).
 - A leftover self-signed certificate entry from the old web server remains in the config (harmless; to be removed).

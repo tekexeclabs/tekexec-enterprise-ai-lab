@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted (amended Day 12 and Sat Dec 5, 2026: svc1 deferred) |
-| Date | 2026-11-08 (Day 11, Session 3); amended 2026-11-09 (Day 12) and 2026-12-05 |
+| Status | Accepted (amended Day 12 and Sat Dec 5, 2026: svc1 deferred; 2026-12-17: status updates) |
+| Date | 2026-11-08 (Day 11, Session 3); amended 2026-11-09 (Day 12) and 2026-12-05, 2026-12-17 |
 | Deciders | Infra, Software |
 | Scope | TEK EXEC lab VLANs 10 (MGMT), 20 (PLATFORM), 30 (APPS) |
 
@@ -96,7 +96,7 @@ A central DHCP/DNS server with relay is the common enterprise pattern. It keeps 
 | srv1-idrac.lab.internal | 10.20.10.20 | In use (Day 12) |
 | srv1.lab.internal | 10.20.10.21 | In use (Day 21) |
 | svc1.lab.internal | 10.20.20.10 | Deferred (Sat Dec 5, 2026) |
-| mon1.lab.internal | 10.20.20.50 | Planned (milestone M1) |
+| mon1.lab.internal | 10.20.20.50 | In use (Day 24) |
 
 **Why**
 
@@ -134,7 +134,7 @@ A central DHCP/DNS server with relay is the common enterprise pattern. It keeps 
 
 **Consequences**
 
-- pi1 needs an NTP server package (likely `chrony`). The default `systemd-timesyncd` only receives time. Must check on device.
+- pi1 needs an NTP server package (likely `chrony`). The default `systemd-timesyncd` only receives time. Must check on device. (Resolved Day 24: chrony installed on pi1.)
 - pi1 has no battery-backed clock. It needs FW1 up to set its own time after boot.
 - If pi1 is off, the other devices drift until it returns.
 - VMs on VLANs 20 and 30 will need a logged time rule to reach pi1 when they exist.
@@ -175,6 +175,7 @@ Must check on device that FW1 does not forward IPv6 and that pi1 holds only link
 | --- | --- |
 | 2026-11-09 (Day 12) | Assigned concrete addresses to the planned hosts (SRV1 iDRAC .20 and Proxmox host .21 on VLAN 10; svc1 10.20.20.10; mon1 10.20.20.50) so the IP plan and this ADR agree. Moved the monitoring VM from 10.20.20.10 (IP plan v1) to 10.20.20.50, because .10 is in the infrastructure range. Made the IP plan the single source of truth for individual addresses. No decision changed. |
 | 2026-12-05 (Sat Dec 5, 2026) | **svc1 Deferred:** it is not in the signed plan v4 (Day 20). Its address (10.20.20.10) stays reserved; VLANs 20 and 30 get no DHCP pool or relay until svc1 is revisited; pi1 and the admin laptop continue to use hosts files for lab names. Status updates: srv1 (10.20.10.21) in use since Day 21; mon1 (10.20.20.50) is now the sensor and syslog receiver VM, milestone M1. "Project 2" in this ADR now means the lab's flagship product, an AI operations and security analyst for lean IT teams and MSPs; its lab sensor connects outbound-only to a cloud console, so the guiding constraint (the lab is never reachable from the internet) still holds. Decisions 3 and 4 unchanged. |
+| 2026-12-17 | Status updates only. Decision 3 implemented on Day 24: chrony on pi1 serves the lab (10.20.0.0/16); SW1, FW1, the iDRAC, the Proxmox host and mon1 sync from pi1; mon1 (VLAN 20) uses the logged FW1 rule allow-mon1-ntp-pi1, as anticipated under Consequences. mon1 (10.20.20.50) in use since Day 24. No decision changed. |
 
 ## Related
 
