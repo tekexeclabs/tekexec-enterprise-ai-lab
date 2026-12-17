@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from console.know import crosscheck, sync
-from tests.know_net import NOW, NVD_HOST, PAN_HOST, Net
+from tests.know_net import NOW, NVD_HOST, PAN_HOST, Net, json_reply, nvd_page, nvd_reply
 
 NVD_KEY = "WSFAKE-NVD-KEY-0001"  # fake canary (gitleaks marker WSFAKE), never a real key
 ALL = [
@@ -71,6 +71,7 @@ def test_panos_groups_and_reasons(tmp_path, capsys):
     assert "conditional" in lines["CVE-2024-0007"]
     for cve in ("CVE-2020-1968", "CVE-2023-38802", "CVE-2023-48795"):
         assert lines[cve].endswith("nvd-no-product-cpe")
+        assert rows[cve][-2] == "no"  # NVD_MATCH: the cpeName query succeeded
     assert "both=1 nvd-only=4 vendor-only=3 unknown=0" in out
     assert out.rstrip().endswith(
         "This product uses data from the NVD API but is not endorsed or certified by the NVD."
@@ -211,3 +212,12 @@ def test_sync_without_nvd_is_unchanged(tmp_path, capsys):
     run_sync(Net(), [], tmp_path)
     out = capsys.readouterr().out.splitlines()
     assert len(out) == 2 and not any(line.startswith("nvd:") for line in out)
+
+
+def test_nvd_match_unknown_when_the_cpename_query_failed(tmp_path, capsys):
+    product = json_reply(nvd_page(nvd_reply("panos_product.json"), 0, None))
+    net = Net(script={NVD_HOST: [product] + [httpx.Response(500)] * 3})  # cpeName fails
+    main(net, ["--panos", "9.1.15-h1", "--platform", "PA-220"], tmp_path)
+    rows = rows_of(capsys.readouterr().out)
+    assert rows["CVE-2023-38802"][-2] == "?"
+    assert rows["CVE-2020-2035"][-2] == "?"

@@ -103,6 +103,10 @@ uv run --env-file .env python -m console.know.sync --nvd paloaltonetworks:pan-os
     hardware platform, or a component running on our product).
   - A range bound or version that does not parse is `unknown`, never `not-affected`.
   - PAN-OS update field: `-` = no hotfix, `hN` = that hotfix, `*` = any hotfix.
+  - PAN-OS two-part bounds such as `7.1` (common in older NVD records) are compared at
+    major.minor only, never read as `7.1.0`: 9.1 against an end of `7.1` or a start of `10.0`
+    is decided; an equal major.minor (9.1 against `9.1`) stays `unknown` (NOTE
+    `two-part-bound`). Each bound gives yes, no or unknown, and one definite "no" decides.
   - NOTE `ordering-differs`: our result and NVD's `cpeName` match disagree.
 - **crosscheck** prints:
   - for PAN-OS, the groups `both` / `nvd-only` / `vendor-only` / `unknown`, with a reason
@@ -147,14 +151,13 @@ uv run --env-file .env python -m console.know.sync --nvd paloaltonetworks:pan-os
     - 404 plus a `message` header for a bad key or parameter;
     - `cpeName` also matches ranges for versions missing from the CPE dictionary;
     - `virtualMatchString` **with** a version gave wrong answers both ways, so it is not used;
+    - the escaped IOS parentheses, sent as `15.0%5C%282%5C%29se10a`, return the same 101 CVEs
+      as the recording that sent literal parentheses (live crosscheck run with the key);
     - NVD does **not** treat Proxmox `7.2-3` as `7.2.3` (KNOW-01 does).
 - **Primary CVSS:** v3.1, then v4.0, v3.0, v2. Within one version: NVD's own Primary score, then
   any Primary, then Secondary. The `VER` column says which version was used.
-- **Assumptions / Must check:**
-  - that NVD uses 403 or 429 when over the limit;
-  - that `%28`/`%29` in a `cpeName` decode like literal parentheses (the recording sent
-    literal ones).
-  - **Known gap:** CVEs that NVD has not analysed have no CPEs, so no CPE query finds them.
+- **Assumption:** NVD uses 403 or 429 when over the limit (not documented; both handled).
+- **Known gap:** CVEs that NVD has not analysed have no CPEs, so no CPE query finds them.
 - **Daily run:** console worker later; laptop now, through `console.know.sync` (as KEV/EPSS).
 
 ```

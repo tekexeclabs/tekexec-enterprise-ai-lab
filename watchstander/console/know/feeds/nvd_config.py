@@ -112,24 +112,64 @@ def _bound(target_: Target, text: object) -> Version:
     return parse_version(scheme, unescape(text))
 
 
-def _range_match(target_: Target, m: dict) -> tuple[bool | None, tuple[str, ...]]:
+_TWO_PART_RE = re.compile(r"([0-9]{1,4})\.([0-9]{1,4})")
+_STARTS = ("versionStartIncluding", "versionStartExcluding")
+
+
+def _two_part_check(target_: Target, key: str, text: object) -> bool | None:
+    """A PAN-OS bound such as "7.1", compared at major.minor only; never read as "7.1.0".
+
+    Our major.minor strictly outside the bound decides; an equal major.minor stays unknown.
+    """
+    m = _TWO_PART_RE.fullmatch(text) if isinstance(text, str) else None
+    if m is None:
+        raise VersionError("bound")
+    ours, bound = target_.version.release[:2], (int(m[1]), int(m[2]))
+    if ours == bound:
+        return None
+    if key in _STARTS:
+        return ours > bound
+    return ours < bound
+
+
+def _bound_check(target_: Target, key: str, text: object) -> tuple[bool | None, str]:
     v = target_.version
-    notes = [] if ("versionStartIncluding" in m or "versionStartExcluding" in m) else ["open-start"]
     try:
-        checks = []
-        if "versionStartIncluding" in m:
-            checks.append(_bound(target_, m["versionStartIncluding"]) <= v)
-        if "versionStartExcluding" in m:
-            checks.append(_bound(target_, m["versionStartExcluding"]) < v)
-        if "versionEndIncluding" in m:
-            checks.append(v <= _bound(target_, m["versionEndIncluding"]))
-        if "versionEndExcluding" in m:
-            checks.append(v < _bound(target_, m["versionEndExcluding"]))
+        bound = _bound(target_, text)
     except VersionError:
-        return None, ("unparsed-bound",)
+        if PRODUCTS[target_.key][0] != "panos":
+            return None, "unparsed-bound"
+        try:
+            value = _two_part_check(target_, key, text)
+        except VersionError:
+            return None, "unparsed-bound"
+        return value, "" if value is not None else "two-part-bound"
+    try:
+        if key == "versionStartIncluding":
+            return bound <= v, ""
+        if key == "versionStartExcluding":
+            return bound < v, ""
+        if key == "versionEndIncluding":
+            return v <= bound, ""
+        return v < bound, ""
     except TypeError:  # another IOS train or throttle: not comparable
-        return None, ("other-train",)
-    return all(checks), tuple(notes)
+        return None, "other-train"
+
+
+def _range_match(target_: Target, m: dict) -> tuple[bool | None, tuple[str, ...]]:
+    """Each bound gives True, False or unknown; one definite False decides (Kleene AND)."""
+    notes = [] if any(k in m for k in _STARTS) else ["open-start"]
+    values = []
+    for key in _RANGE_KEYS:
+        if key in m:
+            value, note = _bound_check(target_, key, m[key])
+            values.append(value)
+            if note:
+                notes.append(note)
+    result = _and(values)
+    if result is None:
+        notes = [n for n in notes if n != "open-start"]
+    return result, tuple(notes)
 
 
 def _exact_match(target_: Target, raw_version: str, update: str) -> tuple[bool | None, tuple]:

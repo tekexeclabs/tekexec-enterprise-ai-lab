@@ -168,8 +168,12 @@ def cross_rows(
     vendor_ids: set[str],
     lookup: dict[str, dict] | None,
     device: Device,
+    matched: set[str] | None = None,
 ) -> list[Cross]:
-    """`vendor`: CVE -> KNOW-02 result of each shown row; `vendor_ids`: every CVE in the feed."""
+    """`vendor`: CVE -> KNOW-02 result of each shown row; `vendor_ids`: every CVE in the feed.
+
+    `matched`: the CVEs of NVD's own cpeName match, or None if that query has no data.
+    """
     tgt = target(device.key, device.version)
     by_id = {r.id: r for r in rows}
     nvd_applies = {r.id for r in rows if r.result in (AFFECTED, CONDITIONAL)}
@@ -189,7 +193,7 @@ def cross_rows(
         else:
             rec = (lookup or {}).get(cve)
             cvss = nvd.pick_cvss(rec) if rec else None
-        match = row.nvd_match if row else None
+        match = None if matched is None else cve in matched
         if cve in nvd_applies and cve in vendor_applies:
             group, reason = "both", ""
         elif cve in nvd_applies:
@@ -450,7 +454,7 @@ def _panos_section(s, f, rows, args, cache_dir, when, transport, sleep) -> tuple
             break
         bad |= res.stale or not res.stored
         lookup.update(nvd.records(res.data))
-    cross = cross_rows(rows, vendor, vendor_ids, lookup, f.device)
+    cross = cross_rows(rows, vendor, vendor_ids, lookup, f.device, f.matched)
     bad |= any(c.group == "unknown" for c in cross)
     text = render_cross(f, cross, adv, adv_error, no_cve, args.platform)
     return text, bad, adv is not None

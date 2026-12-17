@@ -82,9 +82,56 @@ def test_open_start_note():
 
 
 def test_unparsed_bound_is_unknown_never_not_affected():
-    found = evaluate(one(crit(PAN, versionEndExcluding="7.1")), PANOS)
+    found = evaluate(one(crit(PAN, versionEndExcluding="9.1.x")), PANOS)
     assert found.result == UNKNOWN
     assert found.notes == ("unparsed-bound",)
+
+
+@pytest.mark.parametrize(
+    ("ranges", "expected"),
+    [
+        ({"versionEndExcluding": "7.1"}, NOT_AFFECTED),  # 9.1 is past the end
+        ({"versionEndIncluding": "7.1"}, NOT_AFFECTED),
+        ({"versionEndExcluding": "10.0"}, AFFECTED),  # 9.1 is below the end
+        ({"versionStartIncluding": "10.0"}, NOT_AFFECTED),  # 9.1 is before the start
+        ({"versionStartIncluding": "8.0", "versionEndIncluding": "9.0"}, NOT_AFFECTED),
+        ({"versionStartIncluding": "8.0", "versionEndExcluding": "10.1"}, AFFECTED),
+        ({"versionStartIncluding": "7.0", "versionEndExcluding": "9.1.16"}, AFFECTED),  # mixed
+    ],
+)
+def test_two_part_panos_bounds_compare_major_minor(ranges, expected):
+    found = evaluate(one(crit(PAN, **ranges)), PANOS)
+    assert found.result == expected
+    assert "two-part-bound" not in found.notes
+
+
+@pytest.mark.parametrize(
+    "ranges",
+    [
+        {"versionEndExcluding": "9.1"},  # never read as 9.1.0
+        {"versionEndIncluding": "9.1"},
+        {"versionStartIncluding": "9.1"},
+        {"versionStartIncluding": "9.1", "versionEndExcluding": "10.0"},
+    ],
+)
+def test_two_part_bound_with_equal_major_minor_is_unknown(ranges):
+    found = evaluate(one(crit(PAN, **ranges)), PANOS)
+    assert (found.result, found.notes) == (UNKNOWN, ("two-part-bound",))
+
+
+def test_definite_bound_beats_an_unknown_one():
+    # start "9.1" is unknown for 9.1.15-h1, but the end 9.1.10 already excludes it
+    found = evaluate(
+        one(crit(PAN, versionStartIncluding="9.1", versionEndExcluding="9.1.10")), PANOS
+    )
+    assert found.result == NOT_AFFECTED
+
+
+def test_two_part_rule_is_panos_only():
+    # dotted versions already read "2.60" normally (KNOW-01: 2.60 == 2.60.0)
+    idrac = tgt("dell:idrac8", "dotted", "2.86.86.86")
+    found = evaluate(one(crit(IDRAC, versionEndExcluding="2.90")), idrac)
+    assert found.result == AFFECTED
 
 
 def test_range_with_a_panos_update_is_unknown():
@@ -225,7 +272,7 @@ def test_negate():
 
 
 def test_unknown_or_true_is_true_and_unknown_or_false_is_unknown():
-    bad = crit(PAN, versionEndExcluding="7.1")
+    bad = crit(PAN, versionEndExcluding="9.1.x")
     assert evaluate(one(bad, crit(PAN, "9.1.15", "h1")), PANOS).result == AFFECTED
     assert evaluate(one(bad, crit(PAN, "9.1.14", "-")), PANOS).result == UNKNOWN
 
