@@ -4,7 +4,7 @@ A two-person build that turns retired enterprise hardware (Palo Alto PA-220, Cis
 
 ## Current Status
 
-**Day 23: Proxmox VE 9.3 runs on a mirrored pair of enterprise SSDs with Secure Boot, patched through a narrow firewall rule, with drive firmware current. Next: harden the Proxmox host, trunk its network port and build the first VM (mon1).**
+**Day 33: the vulnerability-triage module now pulls the firewall vendor's advisories, CISA's actively-exploited list, EPSS exploit-likelihood scores and the National Vulnerability Database for every lab device. Next: rank the findings ("patch this first") and explain them in plain English.**
 
 - Day 1: every device identified from its labels and checked against manufacturer support dates.
 - Day 2: fixed a server memory fault by reseating one DIMM.
@@ -29,10 +29,20 @@ A two-person build that turns retired enterprise hardware (Palo Alto PA-220, Cis
 - Day 21: opened one switch port for the server and installed Proxmox VE 9.3 on a ZFS mirror with Secure Boot on, reachable only from inside the lab.
 - Day 22: wrote a fourth logged firewall rule so the server can fetch updates, and proved it in the traffic log. The firewall's validation caught our first attempt.
 - Day 23: saved a known-good firewall snapshot, installed 25 Proxmox updates, and updated both SSDs' firmware one at a time to close a security issue and a known drive-hang bug. [SRV1 build log](docs/build/srv1.md).
+- Day 24: protected the main branch (every change through a pull request), turned the server's network port into a VLAN trunk, built mon1 (the monitoring sensor VM), made pi1 the lab's time source for every device, and gave the sensor its first read-only account, on the firewall. [mon1 build log](docs/build/mon1.md).
+- Day 25: created read-only accounts for the sensor on the switch, iDRAC and Proxmox, each reachable only from mon1 through a logged firewall rule, and ran the first product code: one screen with every device's model and version (milestone M1).
+- Day 26: added continuous integration (lint, tests, dependency audit, secret scanning) to every pull request, recorded a dated risk acceptance for a low-severity CVE in the old switch's SSH library, and built a firewall snapshot collector with a deny-by-default redaction engine.
+- Day 27: first real firewall snapshot: the redaction engine's final check found a suspicious string and saved nothing (fail-safe); value-free diagnostics found the cause, a false positive.
+- Day 28: fixed the false positive and saved the first redacted firewall snapshot; two independent leak checks found nothing.
+- Day 29: started the vulnerability-triage module: device versions translated into standard product names, and the firewall vendor's advisories matched by version range.
+- Day 30: finished the vendor advisory connector: 17 published advisories apply to our end-of-life firewall release.
+- Day 31: planned enrichment with CISA's Known Exploited Vulnerabilities list and FIRST's EPSS exploit-likelihood scores.
+- Day 32: added KEV and EPSS (none of the 17 is on CISA's list; the most likely to be exploited is a medium-severity SSH flaw) and built a National Vulnerability Database cross-check that also covers the switch, iDRAC and Proxmox.
+- Day 33: merged the NVD cross-check and brought this repository's documentation up to date.
 
 ![Security rules overview](docs/diagrams/security-rules-overview.png)
 
-*Security rules as of Day 10. The srv1 update rule (Day 22) is in the [FW1 security policy](docs/network/fw1-policy.md).*
+*Security rules as of Day 10. Rules added since (srv1 updates, Day 22; mon1's update, time, SSH and read-only access rules, Days 24-25) are in the [FW1 security policy](docs/network/fw1-policy.md). Current lab layout: [lab topology](docs/diagrams/lab-topology.md).*
 
 Full record: [power-on log](docs/inventory/power-on-log.md).
 
@@ -40,10 +50,11 @@ Full record: [power-on log](docs/inventory/power-on-log.md).
 
 | Role | Device | Status |
 | --- | --- | --- |
-| Firewall and router between lab zones | Palo Alto PA-220 | Running: three lab zones plus an outside zone; four logged security rules (Day 10; srv1 updates rule Day 22) and outbound NAT |
-| Lab switch | Cisco Catalyst 2960G-24TC-L | Running: VLANs 10, 20, 30 and 999; trunk to the firewall; SSH-only management |
-| Virtualization server | Dell PowerEdge R730 | Running: Proxmox VE 9.3 on a ZFS mirror of 2 x 960 GB enterprise SSDs, Secure Boot on, patched (Day 23), SSD firmware current; iDRAC hardened on the management VLAN; old drives removed for certified destruction |
-| Monitoring / jump box | Raspberry Pi 4 | Running: jump box on MGMT; updates and time through the firewall only |
+| Firewall and router between lab zones | Palo Alto PA-220 | Running: three lab zones plus an outside zone; 11 logged security rules (Days 10-25) and outbound NAT; time from pi1; read-only API account for the sensor |
+| Lab switch | Cisco Catalyst 2960G-24TC-L | Running: VLANs 10, 20, 30 and 999; trunks to the firewall and the server; SSH-only management; time from pi1; read-only (level 5) account for the sensor |
+| Virtualization server | Dell PowerEdge R730 | Running: Proxmox VE 9.3 on a ZFS mirror of 2 x 960 GB enterprise SSDs, Secure Boot on, patched (Day 23), SSD firmware current; VLAN-aware bridge on a trunk port (Day 24); time from pi1; auditor-only API token for the sensor; iDRAC hardened on the management VLAN, with a read-only account for the sensor; old drives removed for certified destruction |
+| Monitoring sensor | mon1, a Debian 13.8 VM on the R730 (VLAN 20) | Running since Day 24: the product's sensor (device inventory and redacted firewall snapshots); reaches devices only through logged firewall rules; internet only for package updates |
+| Monitoring / jump box | Raspberry Pi 4 | Running: jump box on MGMT and the lab's time source (chrony); updates and time through the firewall only |
 | Cloud | Azure | Planned (AWS not before Feb 28, 2027) |
 
 Shelved as spares: a second 2960G, a Catalyst 3560G and a Cisco ISR 4331. The lab runs only what earns its place.
@@ -52,13 +63,15 @@ Shelved as spares: a second 2960G, a Catalyst 3560G and a Cisco ISR 4331. The la
 
 Current plan: v4, signed by both builders on Day 20 (Mon Nov 30, 2026).
 
-1. Infrastructure: segmented network behind the firewall, Proxmox (running since Day 21), host hardening, backups.
+1. Infrastructure: segmented network behind the firewall, Proxmox (running since Day 21), VLAN trunk and the mon1 sensor VM (Day 24), lab-wide time from pi1 (Day 24), host hardening, backups.
 2. Flagship product: an AI operations and security analyst for lean IT teams and MSPs, with three modules:
    - Know: exposure and patch triage
    - Notice: configuration change watchdog
    - Explain: incident timeline
+
+   Progress: Know's data sources are built (vendor advisories, CISA KEV, FIRST EPSS, NVD; Days 29-33); ranking and plain-English explanations are next. Notice's groundwork, redacted firewall snapshots, has run since Day 28.
 3. Architecture: a sensor in the lab (mon1, a sensor and syslog receiver VM) and a console in Azure, connected outbound-only from the lab. The lab is never reachable from the internet.
-4. Target: v1.0.0 by Feb 28, 2027. Development happens on the laptop for now (no separate dev VM).
+4. Target: v1.0.0 by Feb 28, 2027. Development happens on the laptop (no separate dev VM); public-feed downloads run on the laptop for now and move to the cloud console later.
 
 ## Repository Layout
 
@@ -67,3 +80,5 @@ Current plan: v4, signed by both builders on Day 20 (Mon Nov 30, 2026).
 - `docs/build/`: build logs for each device
 - `docs/diagrams/`: architecture diagrams
 - `docs/decisions/`: one short file per architecture decision
+- `watchstander/`: the flagship product's code (working name): the lab sensor and the console's vulnerability-triage module, with its own README, tests and decision records
+- `.github/workflows/`: continuous integration (lint, tests, dependency audit, secret scanning) on every pull request
