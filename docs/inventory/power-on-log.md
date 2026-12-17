@@ -366,3 +366,92 @@ Rule order is now 1 `deny-lab-to-home`, 2 `allow-pi1-updates`, 3 `allow-srv1-upd
 | SRV1 | SMART check after the update; tool removed | SMART PASSED on both SSDs | **PASS: firmware current** |
 
 Note: XCV10165 fixes CVE-2021-0148 (INTEL-SA-00535) and a known drive-hang issue. Per [ADR 0002](../decisions/0002-srv1-storage-and-boot.md), firmware was meant to be updated before use; it came on Day 23, after the Day 21 install.
+
+## Day 24: Sat Dec 5, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| GitHub | Turned on branch protection for main: every change goes through a pull request | Direct pushes, force pushes and branch deletion blocked | PASS |
+| SW1 | Changed port Gi0/6 (SRV1) from a single-VLAN access port to a trunk carrying VLANs 10, 20 and 30, native VLAN 999 | Safety copy taken first; read-back caught one missed line (native VLAN) before saving | PASS |
+| SRV1 | Made the Proxmox bridge VLAN-aware and moved host management to tagged VLAN 10 | New file checked line by line before applying; SRV1 reaches its gateway; web interface back | PASS |
+| FW1 | Added rule allow-mon1-updates: only mon1, only DNS, web, HTTPS and apt to the internet, logged | Placed above the outbound deny; mon1 package updates succeed | PASS |
+| SRV1 | Created mon1 (Debian 13.8 VM, VLAN 20, 10.20.20.50) for the monitoring sensor; installer checksum verified on the host | Minimal server (no desktop), SSH only, root login disabled, fully updated | PASS |
+| FW1 | Added rule allow-pi1-ssh-mon1: SSH from the jump box to mon1 only, logged | SSH login to mon1 from pi1 works | PASS |
+| pi1 | Made pi1 the lab's time source (chrony), serving the lab network only | Synced to internet time within a fraction of a millisecond | PASS |
+| SRV1, mon1, SW1, FW1, iDRAC | Pointed every lab device at pi1 for time; set the lab time zone; added a logged FW1 rule for mon1 time requests | All devices synced; SW1 no longer resets to 1993; logs now carry matching timestamps | PASS |
+| FW1 | Created a read-only (superreader) API account for the sensor and a logged rule letting only mon1 reach the firewall's management API | Version read from mon1 with the key; key stored root-only on mon1, never displayed | PASS |
+
+## Day 25: Sun Dec 6, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| SW1 | Created a reduced-privilege (level 5) account for the monitoring sensor: it can read version, configuration, interfaces and logs but cannot change anything | Configuration mode refused for the new account; safety copy taken first | PASS |
+| SRV1 iDRAC | Created a Read Only Redfish account for the sensor (no IPMI, no serial console) | Firmware version read through the API | PASS |
+| SRV1 Proxmox | Created an auditor-only user and API token (privilege separation on) for the sensor | Version and node list read with the token | PASS |
+| FW1 | Added logged rules letting only mon1 reach SW1 (SSH), the iDRAC (HTTPS) and Proxmox (port 8006); narrowed the iDRAC rule to the Dell management application | Traffic log shows each rule; first narrowing attempt blocked the connection until the SSL dependency was allowed | PASS |
+| mon1 | First product code (sensor "hello inventory", PR #2) installed and run: FW1, SW1, iDRAC and Proxmox models and versions on one screen | All four devices ok; no serials or secrets in output; 32 automated tests | PASS: Milestone M1 |
+
+## Day 26: Mon Dec 7, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Fixed the sensor's firewall question (malformed XML in an operational command) and made the test firewall reject malformed XML like the real one | 37 automated tests pass | PASS |
+| Repo | Added continuous integration on every pull request: lint, tests, dependency vulnerability audit and secret scanning, with actions pinned to exact versions | All three checks green on the first run | PASS |
+| Repo | Dependency audit flagged a low-severity CVE in the SSH library the old switch requires; recorded a scoped, dated risk acceptance in an architecture decision record instead of disabling the check | Review date set; any other finding still fails the build | PASS |
+| mon1 | Deployed the fix and re-ran hello inventory | Firewall operational query now succeeds; all four devices ok | PASS |
+| Repo | Built the firewall snapshot collector and a deny-by-default redaction engine (secrets, home and public addresses, hardware IDs, usernames pseudonymised) with synthetic test data only | 128 tests; a reviewer question exposed a gap (new secret fields with plain values), fixed with a name-based rule and a test that fails without it | PASS |
+
+## Day 27: Tue Dec 8, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| mon1 | Deployed the firewall snapshot sensor with a root-only pseudonym key and output folder | Firewall system info, full configuration and 200 change-log entries collected with the read-only account | PASS |
+| mon1 | First real redaction run | Final safety check found a suspicious long string and saved nothing (fail-safe) | PASS (by design) |
+| Repo | Added value-free failure diagnostics (where, not what) | Pinpointed the cause: the engine's own long configuration-path labels, not firewall data | PASS |
+| Repo | Fixed the false positive by checking configuration-path labels word by word; reproduced the real failure in a synthetic test first | 203 tests; real secrets still caught; output otherwise byte-identical | PASS (merged Day 28) |
+
+## Day 28: Wed Dec 9, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Merged the false-positive fix for the redaction engine after CI and review | Version 0.2.2 on main | PASS |
+| mon1 | Deployed 0.2.2 and took a firewall snapshot | System info, full configuration and 200 change-log entries saved, redacted, readable by root only | PASS |
+| mon1 | Two independent leak checks on the saved files | Zero home-network addresses; zero password hashes, encrypted keys or private keys | PASS |
+| mon1 | Re-ran hello inventory | All four devices ok | PASS |
+
+## Day 29: Fri Dec 11, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Added version normalization: device versions (firewall hotfix builds, switch software trains, server firmware, hypervisor) become standard product names used by the National Vulnerability Database | 60 new automated tests including malformed input; CI green; reviewed and merged | PASS |
+| Repo | Planned the firewall vendor advisory connector against the live public feed | Found the default feed returns only recent advisories; the version-filtered query returns the full history for our release | PASS |
+| Repo | Built the advisory range matcher on recorded feed data (no network in tests) | 44 new tests; unreadable ranges are reported as unknown, never as safe | PASS (merged Day 30) |
+
+## Day 30: Sun Dec 13, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Finished the firewall vendor advisory connector: fetches the public feed page by page, re-uses unchanged pages, retries politely, validates every reply and saves a cache only when the whole download checks out | 67 new automated tests (no network in CI); CI green; reviewed and merged | PASS |
+| Repo | First live run for our end-of-life firewall release | 76 advisories retrieved; 17 apply to our exact build, 3 apply only to the management product, 0 unreadable | PASS |
+| Repo | Privacy checks before merge | No network addresses or secrets in the change; tests prove raw error text never reaches logs | PASS |
+
+## Day 31: Tue Dec 15, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Planned exploited-vulnerability (CISA KEV) and exploit-likelihood (FIRST EPSS) enrichment against the live feeds | Found that one feed ignores cache tags (date-based caching works) and the other silently returns only 100 results unless asked for more | PASS |
+
+## Day 32: Wed Dec 16, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Built KEV + EPSS sync and a joined report for our firewall | 93 new automated tests (no network in CI); CI green; reviewed and merged | PASS |
+| Repo | First live enrichment for our end-of-life firewall | 17 applicable advisories; none on CISA's actively-exploited list; the most likely to be exploited is a medium-severity SSH flaw (EPSS 0.94) | PASS |
+| Repo | Built a National Vulnerability Database connector and a vendor-vs-NVD cross-check for all lab devices | More than 110 new tests; API key kept out of code, logs and caches (verified); NVD lists newer flaws for our end-of-life firewall that the vendor no longer assesses | PASS (merged Day 33) |
+
+## Day 33: Thu Dec 17, 2026
+
+| Device | Action | Observed | Result |
+| --- | --- | --- | --- |
+| Repo | Merged the NVD connector after CI, privacy checks and a live cross-check (key handling covered by automated tests) | Version 0.6.0 on main | PASS |
+| Docs | Brought the public documentation up to date for Days 24-33: front page, power-on log, firewall policy, build logs, network docs; added a mon1 build log and a current lab diagram | Privacy checks passed | PASS |
