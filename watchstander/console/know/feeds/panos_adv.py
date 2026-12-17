@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import math
 import re
 import sys
 import time
@@ -27,6 +26,8 @@ import httpx
 
 from .. import cache
 from ..normalize import Version, VersionError, parse_version
+from . import _http
+from ._http import ETAG_RE, USER_AGENT, FeedError, Sleep, _finite, with_retries
 from .panos_ranges import (
     AFFECTED,
     OTHER_PLATFORM,
@@ -42,38 +43,12 @@ from .panos_ranges import (
 log = logging.getLogger(__name__)
 
 SOURCE = "https://security.paloaltonetworks.com/json"
-USER_AGENT = "know-feed-client/1.0"
-TIMEOUT = 20.0
 MAX_PAGES = 20
 MAX_BYTES = 5 * 1024 * 1024
-ATTEMPTS = 3
-WAITS = (1.0, 2.0, 4.0)  # wait after the n-th failure; 3 attempts use the first two
-MAX_RETRY_AFTER = 30
 MAX_CELL = 60
-
-_ETAG_RE = re.compile(r'(?:W/)?"[\x21\x23-\x7e]{0,200}"')
-
-Sleep = Callable[[float], None]
-
-
-class FeedError(Exception):
-    """A failed fetch, as a short class ("timeout", "http-503", "parse"); never reply text."""
-
-    def __init__(self, kind: str, retry: bool = False, retry_after: int = 0) -> None:
-        super().__init__(kind)
-        self.kind = kind
-        self.retry = retry
-        self.retry_after = retry_after
 
 
 # --- fetch -----------------------------------------------------------------------------------
-
-
-def _finite(text: str) -> float:
-    value = float(text)
-    if not math.isfinite(value):  # NaN, Infinity, 1e999
-        raise ValueError("not finite")
-    return value
 
 
 def _parse_items(body: bytes) -> list[dict]:
@@ -93,52 +68,20 @@ def _items_ok(items: object) -> bool:
     )
 
 
-def _retry_after(response: httpx.Response) -> int:
-    value = response.headers.get("retry-after", "")
-    return int(value) if re.fullmatch(r"[0-9]{1,9}", value) else 0  # date form: fixed waits
-
-
 def _request(client: httpx.Client, url: str, known: cache.Page | None) -> cache.Page:
     """One GET. Returns the page, or `known` on a 304."""
     headers = {}
-    if known and known.etag and _ETAG_RE.fullmatch(known.etag):
+    if known and known.etag and ETAG_RE.fullmatch(known.etag):
         headers["If-None-Match"] = known.etag
-    try:
-        with client.stream("GET", url, headers=headers) as response:
-            status = response.status_code
-            if status == 304 and headers:
-                return known
-            if status != 200:
-                retry = status == 429 or status >= 500
-                raise FeedError(f"http-{status}", retry, _retry_after(response))
-            mime = response.headers.get("content-type", "").split(";")[0].strip().lower()
-            if mime != "application/json":
-                raise FeedError("content-type")
-            body = bytearray()
-            for chunk in response.iter_bytes():
-                body += chunk
-                if len(body) > MAX_BYTES:
-                    raise FeedError("too-large")
-            etag = response.headers.get("etag", "")
-    except httpx.TimeoutException as exc:
-        raise FeedError("timeout", retry=True) from exc
-    except httpx.TransportError as exc:
-        raise FeedError("connect", retry=True) from exc
-    except httpx.HTTPError as exc:  # for example a body that does not decompress
-        raise FeedError("parse") from exc
-    return cache.Page(etag if _ETAG_RE.fullmatch(etag) else None, _parse_items(bytes(body)))
+    reply = _http.get(client, url, max_bytes=MAX_BYTES, headers=headers)
+    if reply.status == 304:
+        return known
+    etag = reply.headers.get("etag", "")
+    return cache.Page(etag if ETAG_RE.fullmatch(etag) else None, _parse_items(reply.body))
 
 
 def _get_page(client: httpx.Client, url: str, known: cache.Page | None, sleep: Sleep) -> cache.Page:
-    for attempt in range(1, ATTEMPTS + 1):
-        try:
-            return _request(client, url, known)
-        except FeedError as exc:
-            # A server that asks for a longer pause than we allow gets no early retry.
-            if not exc.retry or attempt == ATTEMPTS or exc.retry_after > MAX_RETRY_AFTER:
-                raise
-            sleep(max(WAITS[attempt - 1], exc.retry_after))
-    raise AssertionError("unreachable")
+    return with_retries(lambda: _request(client, url, known), sleep)
 
 
 def fetch(
@@ -155,8 +98,7 @@ def fetch(
     not evidence of safety), or if the end is not reached in MAX_PAGES pages ("page-limit").
     """
     pages: list[cache.Page] = []
-    headers = {"User-Agent": user_agent, "Accept": "application/json"}
-    with httpx.Client(timeout=TIMEOUT, headers=headers, transport=transport) as client:
+    with _http.client(user_agent, transport) as client:
         for number in range(1, MAX_PAGES + 1):
             url = f"{SOURCE}?version=PAN-OS%20{branch}"
             if number > 1:

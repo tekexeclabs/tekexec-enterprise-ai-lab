@@ -1,1 +1,1 @@
-"""Watchstander Know feeds: vendor advisory connectors (KNOW-02: Palo Alto Networks)."""
+"""Watchstander Know feeds: Palo Alto advisories (KNOW-02), CISA KEV and FIRST EPSS (KNOW-05)."""

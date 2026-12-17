@@ -201,3 +201,16 @@ def normalize_row(model: str, version_cell: str) -> tuple[Product, ...]:
     if model.startswith("Proxmox VE"):
         return (_product("proxmox:virtual_environment", cell),)
     return (Product("unknown", cell, None, (), "unrecognised"),)
+
+
+# --- CVE IDs (KNOW-05) --------------------------------------------------------------------
+
+CVE_RE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,12}")
+
+
+def normalize_cve(value: object) -> str | None:
+    """ "  cve-2024-3400 " -> "CVE-2024-3400"; None for anything that is not a CVE ID."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip().upper()
+    return text if CVE_RE.fullmatch(text) else None
