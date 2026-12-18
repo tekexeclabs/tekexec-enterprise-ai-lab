@@ -1,6 +1,6 @@
 # PI1 build log: Raspberry Pi 4 (4 GB)
 
-Role: jump box in the MGMT zone (VLAN 10), the controlled entry point for administering the lab
+Role: jump box in the MGMT zone (VLAN 10), the controlled entry point for administering the lab, and, since Day 24, the lab's time source
 Built: Day 4 (Wed Oct 28, 2026)
 
 ## Result
@@ -12,7 +12,7 @@ Built: Day 4 (Wed Oct 28, 2026)
 | Address | 10.20.10.10/24 on eth0, static |
 | Default gateway | 10.20.10.1 (FW1, MGMT zone), added Day 10 |
 | DNS | 1.1.1.1 and 9.9.9.9 (public resolvers; never the home router) |
-| Time | systemd-timesyncd, through FW1; time zone America/New_York |
+| Time | chrony since Day 24: takes internet time through FW1 and serves time to the lab network (10.20.0.0/16) only; time zone America/New_York |
 | Wi-Fi | Not configured; wlan0 is down with no address |
 | Remote access | SSH with a key and passphrase |
 | Connected to | SW1 port Gi0/2, access VLAN 10 (MGMT) |
@@ -81,7 +81,7 @@ A read-only check on Day 5 showed the Day 4 card held the full desktop Raspberry
 
 ### Key-based login
 
-1. On the laptop, generated an `ed25519` key pair protected by a passphrase (stored in our password manager). The private key never leaves the laptop.
+1. On the laptop, generated an `ed25519` key pair protected by a passphrase (the passphrase is kept privately). The private key never leaves the laptop.
 2. Copied the public key to pi1's `~/.ssh/authorized_keys`, with permissions `700` on `~/.ssh` and `600` on `authorized_keys`. SSH refuses keys stored with looser permissions.
 3. Confirmed key login worked **before** turning off passwords, so we couldn't lock ourselves out.
 
@@ -159,4 +159,4 @@ Package list: `sudo apt update` fetched 1.9 MB; 35 packages were upgradable (not
 
 - Confirm the default gateway survives a reboot (`sudo reboot`, then `ip route`).
 - Install the pending updates in their own short session.
-- Install `chrony` so pi1 can serve time to SW1, FW1 and SRV1 (decided in [ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md), Day 11).
+- Done Day 24: chrony serves time to SW1, FW1, the iDRAC, the Proxmox host and mon1.

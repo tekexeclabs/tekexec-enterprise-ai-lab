@@ -1,7 +1,7 @@
 # SRV1 build log: Dell PowerEdge R730
 
 Role: virtualization host (Proxmox VE 9.3)
-Status (Day 23): Proxmox VE 9.3 running on a ZFS mirror with Secure Boot (Day 21), patched and SSD firmware current (Day 23); iDRAC hardened and in use; old drives removed and held for certified destruction
+Status (Day 25): Proxmox VE 9.3 on a ZFS mirror with Secure Boot (Day 21), patched and SSD firmware current (Day 23), VLAN trunk, first VM (mon1) and time from pi1 (Day 24), auditor-only API token for the sensor (Day 25); iDRAC hardened, with a read-only account for the sensor (Day 25); old drives held for certified destruction
 
 ## Placement
 
@@ -16,7 +16,7 @@ Desk beside the rack, rated well above the server's maximum weight (about 69 lb)
 | Serial (9-pin) | Teal background | Not used |
 | VGA | Blue background | Local monitor during setup |
 | USB 3.0 (2) | Right of VGA | Keyboard; installer stick |
-| Ethernet 1-4 | Bottom middle, labeled 1-4 | Port 1 (nic0): access VLAN 10 -> SW1 Gi0/6, Proxmox host 10.20.10.21 (Day 21; becomes a trunk later, LAB-05); ports 2-4 unused |
+| Ethernet 1-4 | Bottom middle, labeled 1-4 | Port 1 (nic0): trunk (VLANs 10, 20, 30; native 999) -> SW1 Gi0/6 since Day 24 (access VLAN 10 Days 21-23); ports 2-4 unused |
 | PCIe slots 1-7 | Top row (riser 1: 1-3, riser 2: 4-5, riser 3: 6-7) | Empty |
 | PSU 1 and 2 | Bottom right, 750 W each | Redundant power |
 
@@ -50,6 +50,8 @@ Hardening (Days 12 and 14):
 - Two named administrator accounts; the default root account disabled.
 - Only HTTPS (TLS 1.2) and Redfish enabled; SSH, remote RACADM, SNMP and IPMI over LAN off; IPv6 off.
 - Host header check kept on (the iDRAC answers only to its own name).
+- Day 24: time from pi1 (NTP), time zone America/New_York (fixed the old 'UTC labeled -0600' timestamps).
+- Day 25: a Read Only account for the monitoring sensor (Redfish only; no IPMI, no serial console).
 
 Support status: iDRAC8 reached end of software maintenance in February 2024; 2.86.86.86 is its last release. Protection relies on isolation (management VLAN only, never reachable from home or the internet) and minimal services.
 
@@ -63,24 +65,27 @@ Old drives: two cleared (the bay 0 HDD and the 100 GB SSD); the failing bay 2 HD
 
 Lesson (Days 14-16): we first blamed slot 1 for a missing drive. The same drive later failed in another slot, and a known-good drive worked in slot 1. Test a suspect slot with a part you trust, and change one thing at a time.
 
-## Proxmox VE (Days 21-23)
+## Proxmox VE (Days 21-25)
 
 | Item | Value |
 | --- | --- |
 | Version | Proxmox VE 9.3, installed Day 21 |
 | Boot and root | ZFS mirror `rpool` across both SSDs, ashift 12, lz4 compression; Secure Boot on |
-| Host | `srv1.lab.internal`, 10.20.10.21 on VLAN 10, via rear NIC port 1 (nic0) -> SW1 Gi0/6 |
+| Host | `srv1.lab.internal`, 10.20.10.21 on tagged VLAN 10 (`vmbr0.10`), via rear NIC port 1 (nic0) -> SW1 Gi0/6 (trunk) |
+| Network | `vmbr0` is a VLAN-aware bridge on nic0 (VLANs 2-4094) since Day 24; VMs attach with a VLAN tag |
 | Web interface | Reachable only from inside the lab |
 | Updates | Through FW1 rule `allow-srv1-updates` (Day 22); [FW1 security policy](../network/fw1-policy.md) |
 | Package repository | Free no-subscription repository; enterprise repositories disabled (Day 23) |
 | Patch level | 25 updates installed Day 23, including OpenSSL and kernel 7.0.14-32; rebooted, Secure Boot still on |
 | Health | Pool ONLINE, no errors; SMART PASSED on both SSDs (Days 21 and 23) |
-| Time | Not yet synced from pi1 (planned, LAB-08); no NTP through FW1 by design |
+| Time | Synced from pi1 with chrony since Day 24 (internet time pools disabled; no NTP through FW1 by design) |
+| Sensor access | Auditor-only user and API token (privilege separation on), read-only (Day 25) |
+| Virtual machines | mon1 (VM 100, VLAN 20): [mon1 build log](mon1.md) |
+
+Lesson (Day 24): a long one-line command copied from chat split into broken lines; reading the new network file back before applying it caught that. Short command lines, then `wc -l` and `diff` against the backup, before `ifreload -a`.
 
 ## Next
 
-- Proxmox host hardening (LAB-04).
-- nic0 to a VLAN trunk so VMs can use VLANs 20 and 30 (LAB-05).
-- mon1 (10.20.20.50), the sensor and syslog receiver VM (LAB-06).
-- Time sync from pi1 (LAB-08).
+- ZFS monthly scrub and event alerts (planned, ADR 0002).
+- Proxmox named administrator accounts with two-factor: deferred (we chose not to use authenticator apps). Compensating controls: the web interface is reachable only inside the lab, and FW1 blocks all inbound connections.
 - Certified destruction of all retired media together at the end of the build.

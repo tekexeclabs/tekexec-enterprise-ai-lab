@@ -142,18 +142,26 @@ umask is 077. Exceptions are reported as short classes, never as text.
   43 and 40. No hits in running-config or config-log. Fixed by the 0.2.2 per-segment check;
   the same failure is reproduced on the laptop by running 0.2.1 on the 0.2.2 fixture.
 - **Must check:** that 0.2.2 passes the final check on FW1 and writes a snapshot.
+- **Fact (mon1, 2026-12-09):** yes: 0.2.2 passed the final check and saved the first snapshot;
+  two independent leak checks found nothing.
 - **Fact (mon1, 2026-12-08, 0.2.0 run against FW1 PAN-OS 9.1.15-h1):** superreader can
   call `type=op` (system info), `type=config action=show` and `type=log` (200 config-log
   entries). The run collected all three, then stopped at the final check with
   `redaction-failed (detector=blob)` and wrote nothing.
 - **Must check:** whether superreader output includes `phash` and `-AQ==` values. The engine
   assumes it does.
+- **Fact (mon1, 2026-12-09, 0.2.2):** yes: the running config held 2 `phash` values and 3
+  secret-named fields; all were redacted, and a search for `-AQ==`, `$N$` hashes and private
+  keys across the saved files found 0.
 - **Assumption:** the config log reply layout (`result/job`, `result/job/status`,
   `result/log/logs/entry`) and its field names. The 9.1 doc pages show neither. The mon1 run
   on 2026-12-08 found 200 entries at this layout; the field names are still unverified.
 - **Assumption:** PAN-OS encrypted values start with `-AQ==`.
 - **Must check:** whether FW1's untrust address is static (learned) or set by DHCP (then only
   `home_networks` catches it).
+- **Fact:** DHCP (FW1's outside interface runs a DHCP client since Day 10; see
+  docs/network/fw1-outside.md), so only `home_networks` catches it; the 2026-12-09 leak checks
+  found no home-network addresses.
 - **Must check:** whether `/var/lib` on mon1 is included in backups or VM snapshots.
 
 ## Revisit when

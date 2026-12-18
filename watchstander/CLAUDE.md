@@ -5,7 +5,9 @@ This file is public. Keep it free of credentials, usernames, keys and serial num
 1. **Read-only.** The sensor only reads from lab devices. No config changes, no write API calls,
    no `enable`, no `configure`. New device calls must be read-only and named in the PR.
 2. **No secrets in code, logs, output, tests or commits.** Secrets live only in root-only files
-   under `/etc/watchstander/` on mon1. Never read, print or copy them during development.
+   under `/etc/watchstander/` on mon1, or, for public-feed API keys used on the laptop (such as
+   `NVD_API_KEY`), in the git-ignored `watchstander/.env`, loaded with `uv run --env-file .env`.
+   Never open `.env`; never read, print or copy secrets during development.
    Tests use fake values from `tests/fixtures/`.
 3. **No identifying device data in output.** Never print or store serial numbers, service tags,
    SKUs, UUIDs or MAC addresses. Extract only the fields you need; never print raw replies.
