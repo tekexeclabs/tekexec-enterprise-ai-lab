@@ -1,6 +1,6 @@
 # Lab topology (as of Day 33)
 
-Logical view of the running lab. Addresses are lab-internal (10.20.x); the home network and FW1's outside address are never published. `physical-v1.png` in this folder is a historical Day 6 sketch.
+Logical view of the running lab. Addresses are lab-internal (10.20.x); the home network and FW1's outside address are never published. `physical-v1.png` in this folder is a historical early sketch (first committed Day 7).
 
 ```mermaid
 flowchart TB

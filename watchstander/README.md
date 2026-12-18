@@ -234,7 +234,7 @@ cp sensor.example.toml dist/
 
 `dist/requirements.txt` pins every dependency with hashes from `uv.lock`.
 
-### Option A: mon1 downloads dependencies from PyPI (Must check)
+### Option A: mon1 downloads dependencies from PyPI
 
 Copy `dist/` to mon1 (for example as in Option B, step 3), then on mon1:
 
@@ -272,7 +272,7 @@ sudo /opt/watchstander/.venv/bin/pip install --no-deps /tmp/watchstander-dist/wa
    ```
 
 Option B was rehearsed on the laptop on Dec 6, 2026 (fresh Python 3.13 venv, `--no-index`):
-it installed with paramiko 4.0.0 and netmiko 4.8.0. It has been run on mon1 (M1 hello inventory, 2026-12-06).
+it installed with paramiko 4.0.0 and netmiko 4.8.0. mon1 has used Option A (PyPI with hash checking) since Dec 6, 2026; Option B stays as the fallback.
 
 ## Configure
 
@@ -401,9 +401,9 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
   are not pseudonymised. Only the snapshot's latest run is kept. Superreader access to all
   three calls is confirmed on mon1 (2026-12-08). Checked on mon1 (Dec 9, 2026): the config log
   uses `logs/entry` with about 20 fields; 0.2.2 passed the final check and saved the first
-  snapshot (two independent leak checks found nothing); FW1's untrust address is most likely set
-  by DHCP (no untrust or home-network redactions were needed; not confirmed, and the leak checks
-  prove safety either way). Default-deny also blacks out fields later modules need (version
+  snapshot (two independent leak checks found nothing); FW1's untrust address is set by DHCP
+  ([FW1 outside interface](../docs/network/fw1-outside.md)), so only the home-network rule can
+  catch it; the leak checks found no home-network addresses. Default-deny also blacks out fields later modules need (version
   fields, the config log's change path and preview, address and service objects); a reviewed
   allow-list for structural fields is planned before the change-watchdog module.
 

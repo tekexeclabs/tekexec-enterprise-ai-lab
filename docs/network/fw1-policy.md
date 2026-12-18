@@ -1,7 +1,7 @@
 # FW1 security policy and NAT
 ![Security rules overview](../diagrams/security-rules-overview.png)
 
-*Overview as of Day 10 (three rules). Rule 3, `allow-srv1-updates`, was added on Day 22 and is shown in the tables below.*
+*Overview as of Day 10 (three rules). Rule 3, `allow-srv1-updates`, was added on Day 22 and is shown in the tables below. The mon1 rules (Days 24-25) are also in the tables below.*
 
 Device: FW1, Palo Alto PA-220, PAN-OS 9.1.15-h1
 Committed: Day 10 (Sat Nov 7, 2026), commit job 5, no warnings. Rule 3 `allow-srv1-updates` added Day 22 (Thu Dec 3, 2026). Rules for mon1 added Day 24 (updates, SSH from pi1, time, firewall API) and Day 25 (switch SSH, iDRAC and Proxmox APIs).
@@ -49,8 +49,8 @@ The rules follow least privilege: the lab may never start a connection to a home
 
 - **Rule 1 is on top** because the destination of rules 2 to 4 is "any", which includes the home network. With rule 1 first, no later mistake (even an "allow any") can reach a home device.
 - **Rule 5 is last** because it would otherwise block the traffic rules 2 to 4 allow.
-- **srv1 gets no NTP or ping.** Its time will come from pi1 on VLAN 10 ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)), so it needs only DNS and package downloads.
-- **Rules 1 and 4 duplicate the built-in deny on purpose.** The built-in deny writes nothing to the traffic log; these two make every block visible, with a rule name.
+- **srv1 gets no NTP or ping.** Its time comes from pi1 on VLAN 10 since Day 24 ([ADR 0001](../decisions/0001-lab-dhcp-dns-time-ipv6.md)), so it needs only DNS and package downloads.
+- **Rules 1 and 5 duplicate the built-in deny on purpose.** The built-in deny writes nothing to the traffic log; these two make every block visible, with a rule name.
 - **mon1's access rules sit between lab zones** (platform to mgmt, plus pi1's SSH from mgmt to platform). The outbound deny only covers traffic to untrust, so it never matches them, and their order among themselves doesn't matter because each names a different source and destination pair. They replace the built-in silent deny with named, logged allows, one per job.
 - **`application-default`** means each application is allowed only on its normal ports, so DNS on port 53, HTTPS on 443.
 
