@@ -2,7 +2,7 @@
 # Read by console/know/score.py with the standard library (tomllib). Every key is required.
 # Change `version` whenever a value changes: the --json file records it.
 
-version = "know-07.1"
+version = "know-07.2"
 
 [weights]
 cvss_max = 40.0              # CVSS / 10 x cvss_max
@@ -13,6 +13,7 @@ likely_exploit_epss = 0.50
 exposure_reachable = 10.0
 exposure_unknown = 10.0      # unknown is never low; flagged as assumed
 exposure_management_only = -15.0
+exposure_feature_off = -30.0   # the feature the CVE needs is proven off (per-CVE override only)
 eol = 10.0                   # the device's software no longer gets fixes
 control_each = -10.0         # per recorded compensating control
 control_cap = -20.0          # the controls term is never below this

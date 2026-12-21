@@ -196,7 +196,7 @@ uv run --env-file .env python -m console.know.score --panos 9.1.15-h1 --platform
   | `kev` | +30 if on CISA KEV |
   | `epss` | EPSS percentile x 20 |
   | `likely_exploit` | +15 if the EPSS probability is >= 0.50 and the CVE is not on KEV |
-  | `exposure` | +10 reachable; +10 unknown (assumed); -15 management-only |
+  | `exposure` | +10 reachable; +10 unknown (assumed); -15 management-only; -30 feature-off (0.7.1) |
   | `eol` | +10 if the device's software no longer gets fixes |
   | `controls` | -10 per recorded compensating control, at most -20 |
 
@@ -228,6 +228,24 @@ uv run --env-file .env python -m console.know.score --panos 9.1.15-h1 --platform
     concerns FW1's SSH server, and no FW1 data interface has a management profile allowing SSH
     (checked 2026-12-21 in the [power-on log](../docs/inventory/power-on-log.md) and
     [FW1 outside interface](../docs/network/fw1-outside.md)).
+  - **0.7.1 (KNOW-07b): proven exposure facts.** New exposure value `feature-off`, weight
+    `exposure_feature_off = -30` (`scoring.toml` version `know-07.2`; no other weight changed).
+    It means the feature this CVE needs is proven off on this device. It is not an
+    assumption, and it is a per-CVE override only: `assets.toml` refuses it as a device
+    default (`error: config: ...`, exit 2). Four overrides, each checked on 2026-12-21 against
+    the repo documents named here:
+    - FW1 CVE-2026-109618, CVE-2026-109619 and CVE-2026-0322: `management-only`. Each concerns
+      the PAN-OS management web interface. FW1's outside interface has no management profile,
+      and a TCP 443 test from the home network failed (Day 10;
+      [FW1 outside interface](../docs/network/fw1-outside.md),
+      [FW1 policy](../docs/network/fw1-policy.md)). Vendor pages:
+      https://security.paloaltonetworks.com/CVE-2026-109618 and
+      https://security.paloaltonetworks.com/CVE-2026-0322.
+    - SW1 CVE-2017-3881: `feature-off`. The attack needs an incoming Telnet connection; SW1's
+      VTY lines 0-15 are `transport input ssh` ([SW1 hardening](../docs/network/sw1-hardening.md)).
+      Vendor page: https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-20170317-cmp.html.
+  - **Must check in the next lab session** (not proven yet, so these stay `unknown`): SNMP,
+    Smart Install and DHCP on SW1; GlobalProtect on FW1.
   - No compensating controls are recorded. Network restriction is already counted in
     `exposure`, so it is never recorded again as a control.
 - **Table:** RANK, DEVICE, ID, BAND, SCORE, the seven components, APPLICABILITY, ASSUMED, NOTE.
@@ -502,8 +520,10 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
 
   See ADR 0002.
 - **KNOW-07 score:** a ranking aid, not a risk verdict. The weights are a judgment (see
-  `scoring.toml`), not a standard. Exposure is known only for iDRAC8, Proxmox and Terrapin on
-  FW1; every other row carries an assumed `+10` for unknown exposure. No compensating
+  `scoring.toml`), not a standard. Exposure is known only for iDRAC8 and Proxmox (device
+  defaults), for four FW1 CVEs (Terrapin, CVE-2026-109618, CVE-2026-109619, CVE-2026-0322:
+  management-only) and for one SW1 CVE (CVE-2017-3881: feature-off). Every other FW1 and SW1
+  row carries an assumed `+10` for unknown exposure. No compensating
   controls are recorded yet. SW1's rows are NVD's own `cpeName` match until Cisco openVuln
   (KNOW-03) is the IOS authority. Many old IOS CVEs on SW1 are on KEV, so SW1 fills most of the
   top of the list; that is the data, not a weighting choice.
@@ -579,3 +599,6 @@ rm -rf ~/.cache/watchstander/know/nvd
 To roll back 0.7.0 (KNOW-07, laptop only): revert the PR. It adds no cache folder and changes
 no cache file; crosscheck output is unchanged by 0.7.0. Delete any `--json` file you wrote, if
 you no longer need it.
+
+To roll back 0.7.1 (KNOW-07b, laptop only): revert the PR. Only `score.py`, `scoring.toml` and
+`assets.toml` change; the four rows go back to an assumed unknown exposure.
