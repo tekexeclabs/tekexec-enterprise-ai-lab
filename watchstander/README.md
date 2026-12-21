@@ -273,6 +273,111 @@ uv run --env-file .env python -m console.know.score --panos 9.1.15-h1 --platform
   - `score.inputs_from_json(row)` plus `score.score_row(...)` recomputes a row exactly (tested).
 - The NVD key is never in the table, the JSON or the logs (tested with a fake key).
 
+Version 0.8.0 adds **KNOW-08**: Claude explains the ranked findings in plain English, one
+request per device, and code rejects any answer the evidence does not support. Run it from
+`watchstander/` on the laptop, **not on mon1**, after `console.know.score --json`:
+
+```sh
+uv run --env-file .env python -m console.know.explain --score ~/know-score.json \
+    [--json ~/know-explain.json] [--device FW1] [--dry-run] [--refresh]
+```
+
+- **What it prints, per device:** a headline, the situation, the risks (with band, score and
+  applicability added by code from the score file, never by the model), the actions in order,
+  the unknowns, the label **"AI-generated, check before acting."**, then tokens and cost. The
+  last line gives the run total and the month total. Every sentence carries the IDs of the
+  evidence it cites, in brackets.
+- **Honesty: what the validator proves and what it does not.** It proves that every cited
+  fact exists in the evidence that was sent: each CVE, version, date and number in a sentence
+  is in an item that sentence cites. It does **not** prove that the wording is fair or that the
+  advice is right. A person still reviews every explanation before acting on it.
+- **Model:** `claude-sonnet-5-5`, at $2 per million input tokens and $10 per million output
+  tokens (checked on 2026-12-21 at https://platform.claude.com/docs/en/about-claude/pricing).
+  Why not Sonnet 5.6: the same price, but the structured-output docs guarantee that the answer
+  matches the JSON schema only for models up to 5.5. `max_tokens` is 8000 (thinking counts
+  toward it and cannot be turned off), the timeout 120 s, SDK retries 2, no temperature or
+  other sampling settings. All of it is in `console/ai/ai.toml`, read with `tomllib`.
+- **Key:** only the environment variable `WATCHSTANDER_ANTHROPIC_API_KEY` (in the git-ignored
+  `.env`), passed to the SDK explicitly with an explicit `base_url`. `ANTHROPIC_*` variables
+  have no effect (tested with fake values, including `ANTHROPIC_BASE_URL` and
+  `ANTHROPIC_CUSTOM_HEADERS`). A missing key: a clear message, exit 2, no request. The key is
+  never in the output, the JSON, the usage log or the cache (tested with a fake key).
+- **Dependency:** `anthropic` is in a `console` dependency group, not a project dependency, so
+  the wheel and mon1 never get it (`uv export --no-default-groups`; CI and
+  `tests/test_ai_packaging.py` check this). `console/ai/anthropic_provider.py` is the only file
+  that imports it. pip-audit in CI covers every group (`--all-groups`).
+- **Evidence** (`--dry-run` prints it exactly; no key, no request). Built from the score file
+  and the NVD descriptions already in the KNOW-04 cache (no feed requests), from an explicit
+  allow-list of fields. At most 12 findings per device: every KEV row first, in rank order,
+  then the others in rank order; the count left out is stated.
+  - `F1..Fn`: ID, band, score, points per component, applicability, assumptions, KEV and its
+    date, EPSS, CVSS, exposure and its reason (the override's reason, or a fixed phrase).
+  - `D1..Dn`: the English NVD description of the same finding, cut at 1,500 characters,
+    control characters removed; otherwise "no description available".
+  - `A1..A6`: software; support status and end of life; upgrade path; upgrade download
+    status; default exposure; compensating controls.
+  - `C1`: counts by band, KEV count, shown and left out.
+  - Never sent: file paths, source documents, URLs from `assets.toml`, environment values,
+    home-network details, whole JSON rows. NVD descriptions are untrusted: they sit in one
+    `<evidence>` block whose `<`, `>` and `&` are escaped, so nothing inside can close it, and
+    the prompt (`console/ai/prompts/device_exposure/v1.md`) says the block is data, never
+    instructions.
+- **Answer** (JSON schema, Pydantic `extra="forbid"`): `headline`, `situation` (2-4),
+  `risks` (1-6: `title`, `finding_ids`, `plain_english`, `why_ranked_here`), `actions` (1-6:
+  `kind` = verify, mitigate, patch, replace or accept; `step`; `finding_ids`), `unknowns`
+  (0-5). Each text is a statement with `citations`. The model never outputs bands, scores,
+  ranks or applicability.
+- **Validator** (`console/ai/validator.py`, pure functions). After NFKC normalization, dash
+  and quote folding and removal of invisible characters, it rejects the whole answer, with
+  exact reasons, when: a statement has no citation or cites an unknown ID; a CVE or PAN-SA ID
+  is not in the evidence that statement cites; any other token with a digit is not in the
+  cited evidence (except whole numbers 1-12 as counts, the device's own name, evidence IDs,
+  the year of a cited date, and a rounded cited number such as 0.94 -> 94%); another device's
+  name appears; `finding_ids` holds an unknown ID (or a risk has none); a KEV finding that was
+  sent is in no risk; the text holds a URL, a backtick, a character outside plain ASCII, or
+  "not affected", "not vulnerable", "no risk", "fully secure", "compliant", "certified" (whole
+  words, any case); a list length is out of range; a text is empty.
+- **On rejection:** one retry that sends the reasons. A second rejection makes the device
+  `unavailable`, shown with a fixed text built by code from its top findings (labeled "Built by
+  code from the score file (not AI-generated)."). A rejected answer is never shown, cached or
+  written to `--json`; its reasons are.
+- **Errors** (refusal, `max-tokens`, timeout, connection, `auth` (401), `rate-limit` (429),
+  `http-5xx`, ...) are a short class, never exception text. That device becomes unavailable
+  and the others continue. A 401 stops all further requests (`auth-stopped`). There is no
+  automatic fallback to another model: a refusal is reported, not hidden.
+- **Cost caps** (`ai.toml`): before each request, retries included, the worst case is
+  (characters / 3) input tokens + `max_tokens` output at list price. A request that would take
+  the run past **$0.75** or the calendar month (UTC) past **$5.00** is refused (`run-cap`,
+  `month-cap`).
+- **Usage log:** `~/.local/state/watchstander/ai_usage.jsonl` (folder 0700, file 0600), one
+  line per request: `time`, `task`, `device`, `model`, `prompt_version`, `evidence_hash`,
+  `attempt`, `input_tokens`, `output_tokens`, `cost_usd`, `latency_s`, `stop_reason`, `error`,
+  `validation` (`passed`, `rejected`, `not-run`), `reasons`. Usage is recorded before
+  validation, so cut-off and rejected answers are counted too. Never the key or a header. If
+  the log cannot be read or written, no request is made (exit 2). The month total comes from
+  this log.
+- **Cache:** validated answers only, in `~/.cache/watchstander/ai/` (0700/0600), keyed by a
+  hash of the evidence, prompt, prompt version, model and schema. The same input makes no
+  request and costs $0.00 (a cached answer is validated again before use). `--refresh`
+  ignores the cache.
+- **Exit code:** 0 ok; 1 any device unavailable, or the score file is older than 24 hours
+  (a warning is printed); 2 bad arguments, config, input file, usage log or a missing key.
+- **`--json PATH`** (outside the repository, or git-ignored, as for score). KNOW-09 and INT-01
+  read this file. Fields:
+  - `schema` (1), `kind` (`know-explain`), `generated_at`, `score_generated_at`,
+    `score_config_version`, `score_stale`, `model`, `prompt_version`, `schema_version`
+    (`device_explanation/1`), `label`, `run_total_usd`, `month_total_usd`, `requests`,
+    `exit_code`.
+  - `devices[]`: `device`, `status` (`validated` or `unavailable`), `source` (`request`,
+    `cache` or empty), `error` (the class, or `rejected`, `run-cap`, `month-cap`,
+    `auth-stopped`), `label`, `findings_total`, `findings_shown`, `findings_left_out`,
+    `findings` (F ID -> `id`, `rank`, `band`, `score`, `applicability`, `kev`), `evidence` (ID
+    -> the exact text sent, HTML-escaped), `evidence_hash`, `answer` (null unless validated),
+    `fallback` (the code-built lines when unavailable), `attempts[]` (`number`,
+    `input_tokens`, `output_tokens`, `cost_usd`, `latency_s`, `stop_reason`, `error`,
+    `validation`, `reasons`), `cost_usd`.
+- Explanations never change a score, a band, a rank or a device: the score file is read only.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -339,11 +444,13 @@ sudo apt-get install python3-venv      # Debian 13 ships Python 3.13
 ```sh
 cd watchstander
 uv build --wheel                      # dist/watchstander_sensor-0.2.2-py3-none-any.whl
-uv export --no-dev --no-emit-project --format requirements-txt -o dist/requirements.txt
+uv export --no-default-groups --no-emit-project --format requirements-txt -o dist/requirements.txt
 cp sensor.example.toml dist/
 ```
 
 `dist/requirements.txt` pins every dependency with hashes from `uv.lock`.
+`--no-default-groups` (0.8.0) leaves out both the dev tools and the laptop-only `console` group
+(the Anthropic SDK); CI checks that this export holds no `anthropic` or `pydantic`.
 
 ### Option A: mon1 downloads dependencies from PyPI
 
@@ -527,6 +634,11 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
   controls are recorded yet. SW1's rows are NVD's own `cpeName` match until Cisco openVuln
   (KNOW-03) is the IOS authority. Many old IOS CVEs on SW1 are on KEV, so SW1 fills most of the
   top of the list; that is the data, not a weighting choice.
+- **KNOW-08 explanations:** the validator checks that cited facts exist, not that the wording
+  is fair or the advice is right; a person reviews each one. At most 12 findings per device are
+  explained (SW1 has 101). The prompt allows plain ASCII only, so a model that copies a symbol
+  such as the registered mark from a description is rejected and retried. Prices in `ai.toml`
+  are list prices checked on 2026-12-21; the caps are computed from them, not from the bill.
 
 ## Development (laptop)
 
@@ -602,3 +714,15 @@ you no longer need it.
 
 To roll back 0.7.1 (KNOW-07b, laptop only): revert the PR. Only `score.py`, `scoring.toml` and
 `assets.toml` change; the four rows go back to an assumed unknown exposure.
+
+To roll back 0.8.0 (KNOW-08, laptop only; mon1 never had the AI code or the SDK): revert the PR,
+then `uv sync` removes `anthropic` and `pydantic` from the laptop venv. Optionally delete the
+answer cache and the usage log (keep the log if you want the month's spend record), and the key
+line in `.env`:
+
+```sh
+rm -rf ~/.cache/watchstander/ai
+rm -f ~/.local/state/watchstander/ai_usage.jsonl
+```
+
+The score file, the KNOW caches and every earlier command are unchanged by 0.8.0.
