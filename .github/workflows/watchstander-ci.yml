@@ -47,7 +47,18 @@ jobs:
           version: "0.13.10"
           python-version: "3.13"
           enable-cache: false
-      - run: uv export --frozen --no-emit-project --format requirements-txt -o requirements.audit.txt
+      # --all-groups: audit dev and the laptop-only console group (anthropic) too.
+      - run: >-
+          uv export --frozen --all-groups --no-emit-project --format requirements-txt
+          -o requirements.audit.txt
+      # mon1 installs `uv export --no-default-groups`: it must not carry the AI SDK.
+      - name: mon1 export has no anthropic or pydantic
+        run: |
+          uv export --frozen --no-default-groups --no-emit-project --format requirements-txt \
+            -o requirements.mon1.txt
+          if grep -Ei '^(anthropic|pydantic|pydantic-core|httpx2)==' requirements.mon1.txt; then
+            echo "mon1 export contains an AI dependency"; exit 1
+          fi
       # Risk acceptance: PYSEC-2026-2858 (CVE-2026-44405 / GHSA-r374-rxx8-8654), paramiko 4.x
       # allows SHA-1 RSA signatures, which SW1 requires. Fixed only in paramiko 5.0.0, which
       # removes ssh-rsa. See watchstander/docs/decisions/0001-pin-paramiko-4.md.

@@ -1,0 +1,28 @@
+# KNOW-08: model, limits, prices and spending caps for AI explanations. Read with tomllib.
+# Every key is required. Change prompt_version whenever the prompt file changes.
+
+prompt_version = "device_exposure/v1"
+
+[model]
+# Claude Sonnet 5.5. Not Sonnet 5.6 (same price): the structured-output docs guarantee schema
+# matching only for models up to 5.5 (checked 2026-12-21).
+id = "claude-sonnet-5-5"
+max_tokens = 8000            # thinking counts toward it and cannot be turned off for this model
+timeout_s = 120.0
+max_retries = 2              # the SDK's own retries (429, 5xx, timeouts)
+base_url = "https://api.anthropic.com"
+
+[prices]
+# USD per million tokens, list price, checked 2026-12-21 at
+# https://platform.claude.com/docs/en/about-claude/pricing
+input_per_mtok = 2.0
+output_per_mtok = 10.0
+
+[caps]
+run_usd = 0.75               # worst case of the next request may not push the run past this
+month_usd = 5.00             # same, for the calendar month (UTC), from the usage log
+
+[evidence]
+max_findings = 12            # per device: all KEV rows first, then the rest, in rank order
+description_chars = 1500     # NVD description, cut after control characters are removed
+chars_per_token = 3          # input-token estimate for the worst-case cost

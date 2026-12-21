@@ -1,6 +1,6 @@
 [project]
 name = "watchstander-sensor"
-version = "0.7.1"
+version = "0.8.0"
 description = "TEK EXEC Watchstander sensor: read-only lab inventory and redacted FW1 snapshots"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -19,6 +19,15 @@ dev = [
     "pytest>=8",
     "ruff>=0.8",
 ]
+# KNOW-08: laptop console only (Claude explanations). A group, not a project dependency, so the
+# lab sensor on mon1 never installs it: mon1's requirements come from
+# `uv export --no-default-groups` (tests/test_ai_packaging.py checks the lock).
+console = [
+    "anthropic>=2.24,<3",
+]
+
+[tool.uv]
+default-groups = ["dev", "console"]
 
 [build-system]
 requires = ["hatchling"]
