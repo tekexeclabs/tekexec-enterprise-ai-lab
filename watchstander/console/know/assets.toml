@@ -1,0 +1,58 @@
+# KNOW-07: per-device facts for the exposure score. Read by console/know/score.py (tomllib).
+# Every value carries a source and a review_date. "Must check" marks what is not verified.
+# Do not add a fact here without a source in the repo or from the vendor.
+#
+# fixes:     supported | ended | unknown   (ended or unknown adds the eol term)
+# exposure:  reachable | management-only | unknown
+# controls:  compensating controls, each {name, source, review_date}. Network restriction is
+#            already in `exposure`: do not record it again as a control.
+
+[devices.FW1]
+software = "PAN-OS 9.1"
+fixes = "ended"
+end_of_life = "2024-06-30"
+fixes_source = "https://www.paloaltonetworks.com/services/support/end-of-life-announcements/end-of-life-summary"
+upgrade_path = "PAN-OS 10.2 is the last supported OS for the PA-220 (hardware end of life 2028-01-31)"
+upgrade_source = "https://www.paloaltonetworks.com/services/support/end-of-life-announcements/hardware-end-of-life-dates"
+upgrade_download = "Must check (needs vendor support access)"
+exposure = "unknown"
+exposure_source = "Must check: no per-service exposure review of FW1 yet"
+review_date = 2026-12-21
+controls = []
+
+[[devices.FW1.exposure_override]]
+id = "CVE-2023-48795"
+exposure = "management-only"
+reason = "Concerns FW1's SSH server; no FW1 data interface has a management profile allowing SSH (the only profile, allow-ping, is ping-only on ethernet1/2.10; untrust has none); SSH is enabled on the MGT port only"
+source = "docs/inventory/power-on-log.md (Day 10 FW1 rows, show deviceconfig system service); docs/network/fw1-outside.md"
+review_date = 2026-12-21
+
+[devices.SW1]
+software = "Cisco IOS 15.0(2)SE10a on Catalyst 2960G"
+fixes = "ended"
+end_of_life = "software maintenance ended 2015-07-31; last support 2017-07-31"
+fixes_source = "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-2960-series-switches/end_of_life_c51-674040.html"
+exposure = "unknown"
+exposure_source = "Must check: no per-service exposure review of SW1 yet"
+review_date = 2026-12-21
+controls = []
+
+[devices.iDRAC8]
+software = "iDRAC8 firmware 2.86.86.86"
+fixes = "ended"
+end_of_life = "end of software maintenance February 2024; last firmware 2.86.86.86"
+fixes_source = "https://www.dell.com/support/article/SLN310710/fr"
+exposure = "management-only"
+exposure_source = "docs/network/fw1-policy.md (the iDRAC sits in the mgmt zone; from other zones FW1 lets only mon1 reach it, HTTPS)"
+review_date = 2026-12-21
+controls = []
+
+[devices.Proxmox]
+software = "Proxmox VE 9"
+fixes = "supported"
+end_of_life = "Must check"
+fixes_source = "Assumption: treated as supported; end-of-life date Must check"
+exposure = "management-only"
+exposure_source = "docs/network/fw1-policy.md (SRV1 sits in the mgmt zone; from other zones FW1 lets only mon1 reach port 8006)"
+review_date = 2026-12-21
+controls = []

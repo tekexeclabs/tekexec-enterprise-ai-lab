@@ -1,0 +1,28 @@
+# KNOW-07: weights, bands and assumptions for the deterministic exposure score.
+# Read by console/know/score.py with the standard library (tomllib). Every key is required.
+# Change `version` whenever a value changes: the --json file records it.
+
+version = "know-07.1"
+
+[weights]
+cvss_max = 40.0              # CVSS / 10 x cvss_max
+kev = 30.0                   # on CISA KEV
+epss_max = 20.0              # EPSS percentile x epss_max
+likely_exploit = 15.0        # EPSS probability >= likely_exploit_epss and not on KEV
+likely_exploit_epss = 0.50
+exposure_reachable = 10.0
+exposure_unknown = 10.0      # unknown is never low; flagged as assumed
+exposure_management_only = -15.0
+eol = 10.0                   # the device's software no longer gets fixes
+control_each = -10.0         # per recorded compensating control
+control_cap = -20.0          # the controls term is never below this
+
+[bands]
+critical = 70.0
+high = 50.0
+medium = 30.0                # below this: Low
+
+[assumptions]
+cvss = 7.0                   # CVSS missing
+epss_percentile = 0.50       # EPSS missing or n/a (PAN-SA)
+floor_band = "Medium"        # unknown applicability or anything assumed: never below this

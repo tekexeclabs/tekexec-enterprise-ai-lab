@@ -162,6 +162,99 @@ uv run --env-file .env python -m console.know.sync --nvd paloaltonetworks:pan-os
 - **Known gap:** CVEs that NVD has not analysed have no CPEs, so no CPE query finds them.
 - **Daily run:** console worker later; laptop now, through `console.know.sync` (as KEV/EPSS).
 
+Version 0.7.0 adds **KNOW-07**: a deterministic exposure score that ranks every finding on the
+four lab devices ("patch this first") and shows how each score was made. Run it from
+`watchstander/` on the laptop, **not on mon1**:
+
+```sh
+uv run --env-file .env python -m console.know.score --panos 9.1.15-h1 --platform PA-220 \
+    --ios "15.0(2)SE10a" --idrac8 2.86.86.86 --pve 9.3.1 \
+    [--top 15] [--json ~/know-score.json] [--offline]
+```
+
+- **No new feed code.** Rows come from the KNOW-04 fetch/evaluate code and the KNOW-02/04
+  cross-check (`crosscheck.gather_panos`, which crosscheck itself also uses). KEV and EPSS come
+  from `sync.run`, called with **every ranked CVE ID**: SW1's CVEs and FW1's NVD-only CVEs are
+  now looked up too (before, only FW1's vendor CVEs were).
+- **What is ranked** (one row per device + ID):
+  - FW1: the vendor says `affected` or `unknown`, or NVD says `affected`, `conditional` or
+    `unknown` (this includes NVD-only CVEs). Only rows the vendor marks `other-platform` are
+    left out; the footer counts and names them. Palo Alto advisories without a CVE ID (PAN-SA)
+    are ranked with the vendor's score; KEV and EPSS are `n/a` for them.
+  - SW1: every CVE from NVD's own `cpeName` match.
+  - iDRAC8 and Proxmox: `affected`, `conditional` and `unknown`.
+  - `not-affected` rows are not ranked.
+- **APPLICABILITY:** `confirmed` (the vendor says affected), `listed` (only NVD says affected or
+  conditional), `unknown`. The NOTE column keeps the existing crosscheck group, results and
+  reason.
+- **Score** (0-100, rounded to 1 decimal). The weights live in `console/know/scoring.toml`
+  (read with the standard library's `tomllib`):
+
+  | Component | Points |
+  | --- | --- |
+  | `cvss` | CVSS / 10 x 40. NVD's score (`nvd.pick_cvss`) first, else the vendor's |
+  | `kev` | +30 if on CISA KEV |
+  | `epss` | EPSS percentile x 20 |
+  | `likely_exploit` | +15 if the EPSS probability is >= 0.50 and the CVE is not on KEV |
+  | `exposure` | +10 reachable; +10 unknown (assumed); -15 management-only |
+  | `eol` | +10 if the device's software no longer gets fixes |
+  | `controls` | -10 per recorded compensating control, at most -20 |
+
+  Bands: Critical >= 70, High >= 50, Medium >= 30, Low < 30. The components always add up to
+  the score before it is clamped to 0-100.
+- **Unknown is never low.** A missing CVSS counts as 7.0 and a missing or `n/a` EPSS percentile
+  as 0.50. An unknown KEV answer adds nothing. Each of these, plus an unknown exposure or
+  support status, is named in the ASSUMED column. A row with unknown applicability or any
+  assumption is never banded below Medium; the number itself is not changed, and the band is
+  marked `*`.
+- **Why `likely_exploit` exists:** without it, Terrapin (CVE-2023-48795: CVSS 6.0, EPSS 0.94,
+  management-only on FW1) scores 39 = Medium, although it is FW1's most likely flaw to be
+  exploited. With it, it scores 54 = High. (Live on 2026-12-21, with NVD's CVSS 5.9, it was 53.6
+  High.) KEV and `likely_exploit` are never both added: KEV already says "exploited".
+- **Order:** band, score, EPSS probability, CVSS (each descending), then device (FW1, SW1,
+  iDRAC8, Proxmox), then ID. The same input always gives the same order.
+- **Device facts** live in `console/know/assets.toml`: support status (`fixes`), exposure (a
+  device default plus per-CVE overrides) and compensating controls, each with a source and a
+  review date (2026-12-21). An unreadable, incomplete or invalid `scoring.toml` or
+  `assets.toml` stops the run with a clear `error: config: ...` line and exit 2.
+  - Fact: FW1 PAN-OS 9.1 reached end of life on 2024-06-30. PAN-OS 10.2 is the last supported
+    OS for the PA-220 (hardware end of life 2028-01-31). Whether we can download it: Must
+    check (needs vendor support access).
+  - Fact: SW1's Catalyst 2960G software maintenance ended 2015-07-31 (last support
+    2017-07-31). iDRAC8 software maintenance ended February 2024 (last firmware 2.86.86.86).
+  - Assumption: Proxmox VE 9 still gets fixes (end-of-life date: Must check).
+  - Exposure: FW1 and SW1 `unknown` (Must check); iDRAC8 and Proxmox `management-only`
+    ([FW1 policy](../docs/network/fw1-policy.md)). Terrapin on FW1 is `management-only`: it
+    concerns FW1's SSH server, and no FW1 data interface has a management profile allowing SSH
+    (checked 2026-12-21 in the [power-on log](../docs/inventory/power-on-log.md) and
+    [FW1 outside interface](../docs/network/fw1-outside.md)).
+  - No compensating controls are recorded. Network restriction is already counted in
+    `exposure`, so it is never recorded again as a control.
+- **Table:** RANK, DEVICE, ID, BAND, SCORE, the seven components, APPLICABILITY, ASSUMED, NOTE.
+  Top 15 by default (`--top N`). The footer always shows, for all rows: totals per device and
+  band, KEV hits per device, assumption counts, applicability counts, excluded rows, a lookup
+  line (`ranked-cves`, `kev-answered`, `epss-looked-up`, `epss-scored`), data freshness per
+  feed, the config version, `api-key=present|absent`, and NVD's notice.
+- **Exit code** (as crosscheck): 0 ok; 1 stale or degraded data, or any unknown or assumed
+  input; 2 no data, bad arguments or bad configuration.
+- **`--json PATH`** writes **all** rows. KNOW-08 and KNOW-09 read this file. The path must be
+  outside the repository, or git-ignored inside it; otherwise the run stops with exit 2 before
+  any request. Fields:
+  - `schema` (1), `kind` (`know-score`), `generated_at` (UTC), `config_version`, `config`
+    (weights, bands, assumptions), `assets` (the facts used, with sources and review dates),
+    `arguments` (versions and platform given), `exit_code`, `freshness` (the footer's feed
+    lines), `excluded` (`device`, `id`, `reason`), `notice`.
+  - `rows[]`, in rank order: `rank`, `device`, `id`, `band`, `band_unfloored`, `score`,
+    `raw_score` (before clamping), `components` (name -> points), `applicability`, `assumed`
+    (names), `cvss_used`, and `inputs`: `device`, `id`, `applicability`, `notes`, `cvss`
+    (null if missing), `cvss_version`, `cvss_source` (`nvd` or `vendor`; the vendor feed does
+    not state its CVSS version, so it reads `unstated`), `kev` (`yes`, `no`, `unknown` or
+    `n/a`), `kev_added`, `ransomware`, `epss` (the probability), `percentile`, `epss_date`,
+    `epss_reason` (empty when scored; else `not-in-epss`, `not-looked-up`, `malformed` or
+    `n/a`), `exposure`, `exposure_source`, `fixes`, `fixes_source`, `controls`.
+  - `score.inputs_from_json(row)` plus `score.score_row(...)` recomputes a row exactly (tested).
+- The NVD key is never in the table, the JSON or the logs (tested with a fake key).
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -408,6 +501,12 @@ Files in `/var/lib/watchstander/fw1/` (all 0600):
   allow-list for structural fields is planned before the change-watchdog module.
 
   See ADR 0002.
+- **KNOW-07 score:** a ranking aid, not a risk verdict. The weights are a judgment (see
+  `scoring.toml`), not a standard. Exposure is known only for iDRAC8, Proxmox and Terrapin on
+  FW1; every other row carries an assumed `+10` for unknown exposure. No compensating
+  controls are recorded yet. SW1's rows are NVD's own `cpeName` match until Cisco openVuln
+  (KNOW-03) is the IOS authority. Many old IOS CVEs on SW1 are on KEV, so SW1 fills most of the
+  top of the list; that is the data, not a weighting choice.
 
 ## Development (laptop)
 
@@ -476,3 +575,7 @@ it unless `--env-file` is given.
 ```sh
 rm -rf ~/.cache/watchstander/know/nvd
 ```
+
+To roll back 0.7.0 (KNOW-07, laptop only): revert the PR. It adds no cache folder and changes
+no cache file; crosscheck output is unchanged by 0.7.0. Delete any `--json` file you wrote, if
+you no longer need it.
