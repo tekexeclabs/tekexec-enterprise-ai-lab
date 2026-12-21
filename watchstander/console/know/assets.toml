@@ -3,7 +3,8 @@
 # Do not add a fact here without a source in the repo or from the vendor.
 #
 # fixes:     supported | ended | unknown   (ended or unknown adds the eol term)
-# exposure:  reachable | management-only | unknown
+# exposure:  reachable | management-only | unknown   (device default or per-CVE override)
+#            feature-off: the feature the CVE needs is proven off (per-CVE override only)
 # controls:  compensating controls, each {name, source, review_date}. Network restriction is
 #            already in `exposure`: do not record it again as a control.
 
@@ -27,6 +28,27 @@ reason = "Concerns FW1's SSH server; no FW1 data interface has a management prof
 source = "docs/inventory/power-on-log.md (Day 10 FW1 rows, show deviceconfig system service); docs/network/fw1-outside.md"
 review_date = 2026-12-21
 
+[[devices.FW1.exposure_override]]
+id = "CVE-2026-109618"
+exposure = "management-only"
+reason = "Concerns the PAN-OS management web interface; FW1's outside interface has no management profile, and a TCP 443 test from the home network failed (Day 10)"
+source = "docs/network/fw1-outside.md; docs/network/fw1-policy.md; vendor: https://security.paloaltonetworks.com/CVE-2026-109618"
+review_date = 2026-12-21
+
+[[devices.FW1.exposure_override]]
+id = "CVE-2026-109619"
+exposure = "management-only"
+reason = "Concerns the PAN-OS management web interface; FW1's outside interface has no management profile, and a TCP 443 test from the home network failed (Day 10)"
+source = "docs/network/fw1-outside.md; docs/network/fw1-policy.md; vendor: https://security.paloaltonetworks.com/CVE-2026-109618 (the page given for both CVEs)"
+review_date = 2026-12-21
+
+[[devices.FW1.exposure_override]]
+id = "CVE-2026-0322"
+exposure = "management-only"
+reason = "Concerns the PAN-OS management web interface; FW1's outside interface has no management profile, and a TCP 443 test from the home network failed (Day 10)"
+source = "docs/network/fw1-outside.md; docs/network/fw1-policy.md; vendor: https://security.paloaltonetworks.com/CVE-2026-0322"
+review_date = 2026-12-21
+
 [devices.SW1]
 software = "Cisco IOS 15.0(2)SE10a on Catalyst 2960G"
 fixes = "ended"
@@ -36,6 +58,13 @@ exposure = "unknown"
 exposure_source = "Must check: no per-service exposure review of SW1 yet"
 review_date = 2026-12-21
 controls = []
+
+[[devices.SW1.exposure_override]]
+id = "CVE-2017-3881"
+exposure = "feature-off"
+reason = "The attack needs an incoming Telnet connection; SW1's VTY lines 0-15 are transport input ssh"
+source = "docs/network/sw1-hardening.md; vendor: https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-20170317-cmp.html"
+review_date = 2026-12-21
 
 [devices.iDRAC8]
 software = "iDRAC8 firmware 2.86.86.86"

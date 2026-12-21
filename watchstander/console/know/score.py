@@ -7,7 +7,8 @@
     kev             +30 if on CISA KEV
     epss            EPSS percentile x 20
     likely_exploit  +15 if EPSS probability >= 0.50 and not on KEV
-    exposure        +10 reachable, +10 unknown (assumed), -15 management-only
+    exposure        +10 reachable, +10 unknown (assumed), -15 management-only,
+                    -30 feature-off (the feature the CVE needs is proven off; per-CVE only)
     eol             +10 if the device's software no longer gets fixes
     controls        -10 per recorded compensating control, at most -20
 
@@ -59,7 +60,9 @@ JSON_SCHEMA = 1
 BANDS = ("Low", "Medium", "High", "Critical")  # ascending
 CONFIRMED, LISTED, UNKNOWN = "confirmed", "listed", "unknown"
 REACHABLE, MANAGEMENT_ONLY = "reachable", "management-only"
-EXPOSURES = (REACHABLE, MANAGEMENT_ONLY, UNKNOWN)
+FEATURE_OFF = "feature-off"  # the feature this CVE needs is proven off: per-CVE override only
+EXPOSURES = (REACHABLE, MANAGEMENT_ONLY, FEATURE_OFF, UNKNOWN)
+DEFAULT_EXPOSURES = (REACHABLE, MANAGEMENT_ONLY, UNKNOWN)
 SUPPORTED, ENDED = "supported", "ended"
 FIXES = (SUPPORTED, ENDED, UNKNOWN)
 NA = "n/a"
@@ -67,7 +70,7 @@ DEVICES = ("FW1", "SW1", "iDRAC8", "Proxmox")  # also the device order in ties
 COMPONENTS = ("cvss", "kev", "epss", "likely_exploit", "exposure", "eol", "controls")
 WEIGHTS = (
     "cvss_max", "kev", "epss_max", "likely_exploit", "likely_exploit_epss",
-    "exposure_reachable", "exposure_unknown", "exposure_management_only",
+    "exposure_reachable", "exposure_unknown", "exposure_management_only", "exposure_feature_off",
     "eol", "control_each", "control_cap",
 )  # fmt: skip
 FLOOR_MARK = "*"
@@ -197,6 +200,15 @@ def _choice(data: Mapping, key: str, where: str, allowed: Sequence[str]) -> str:
     return value
 
 
+def _default_exposure(d: Mapping, where: str) -> str:
+    if d.get("exposure") == FEATURE_OFF:
+        raise ConfigError(
+            f"{where}: exposure {FEATURE_OFF} is per-CVE only (exposure_override), "
+            "never a device default"
+        )
+    return _choice(d, "exposure", where, DEFAULT_EXPOSURES)
+
+
 def load_assets(path: Path = ASSETS_PATH) -> dict[str, Asset]:
     data = _read_toml(path)
     devices = _table(data, "devices", path.name)
@@ -240,7 +252,7 @@ def load_assets(path: Path = ASSETS_PATH) -> dict[str, Asset]:
             _choice(d, "fixes", where, FIXES),
             _text(d, "fixes_source", where),
             _text(d, "end_of_life", where),
-            _choice(d, "exposure", where, EXPOSURES),
+            _default_exposure(d, where),
             _text(d, "exposure_source", where),
             _date(d, "review_date", where),
             tuple(controls),
@@ -326,6 +338,8 @@ def score_row(i: Inputs, c: Config) -> Scored:
         exposure = w["exposure_reachable"]
     elif i.exposure == MANAGEMENT_ONLY:
         exposure = w["exposure_management_only"]
+    elif i.exposure == FEATURE_OFF:
+        exposure = w["exposure_feature_off"]
     else:
         exposure = w["exposure_unknown"]
         assumed.append("exposure")

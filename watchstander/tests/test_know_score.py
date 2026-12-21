@@ -341,7 +341,7 @@ def _write(tmp_path: Path, name: str, text: str) -> Path:
         ("kev = 30.0 ", "", "kev must be a number"),
         ("kev = 30.0 ", 'kev = "30" ', "kev must be a number"),
         ("critical = 70.0", "critical = 40.0", "critical > high > medium"),
-        ('version = "know-07.1"', "", "version must be a non-empty string"),
+        ('version = "know-07.2"', "", "version must be a non-empty string"),
         ("cvss = 7.0 ", "cvss = 11.0 ", "cvss must be within 0-10"),
         ('floor_band = "Medium"', 'floor_band = "Severe"', "floor_band must be one of"),
         ("control_cap = -20.0", "control_cap = 20.0", "must be <= 0"),
@@ -359,7 +359,7 @@ def test_bad_scoring_config(tmp_path, old, new, message):
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [
-        ("[devices.SW1]", "[devices.SW2]", "missing table [devices.SW1]"),
+        ("[devices.Proxmox]", "[devices.PVE]", "missing table [devices.Proxmox]"),
         ('exposure = "unknown"', 'exposure = "public"', "exposure must be one of"),
         ('fixes = "ended"', 'fixes = "maybe"', "fixes must be one of"),
         ("review_date = 2026-12-21\ncontrols", 'review_date = "soon"\ncontrols', "TOML date"),
@@ -394,11 +394,11 @@ def test_missing_config_file_is_exit_2(tmp_path, capsys):
 
 
 def test_bad_assets_file_is_exit_2_before_any_request(tmp_path, capsys):
-    bad = _write(tmp_path, "assets.toml", ASSETS_TEXT.replace("[devices.SW1]", "[devices.X]"))
+    bad = _write(tmp_path, "assets.toml", ASSETS_TEXT.replace("[devices.Proxmox]", "[devices.X]"))
     net = Net()
     code = run(net, ALL, tmp_path, extra=["--assets", str(bad)])
     assert code == 2 and net.requests == []
-    assert "missing table [devices.SW1]" in capsys.readouterr().err
+    assert "missing table [devices.Proxmox]" in capsys.readouterr().err
 
 
 # --- command line (recorded replies) -----------------------------------------------------------
@@ -547,3 +547,81 @@ def test_same_input_same_output(tmp_path, capsys):
     run(Net(), ALL, tmp_path / "b")
     second = capsys.readouterr().out
     assert first.replace(str(tmp_path / "a"), "") == second.replace(str(tmp_path / "b"), "")
+
+
+# --- KNOW-07b: proven exposure facts ------------------------------------------------------------
+
+PROVEN = {
+    ("FW1", "CVE-2026-109618"): "management-only",
+    ("FW1", "CVE-2026-109619"): "management-only",
+    ("FW1", "CVE-2026-0322"): "management-only",
+    ("SW1", "CVE-2017-3881"): "feature-off",
+}
+
+
+def test_feature_off_adds_minus_30_and_is_not_assumed():
+    assert CONFIG.weights["exposure_feature_off"] == -30.0
+    assert CONFIG.version == "know-07.2"
+    s = score.score_row(base(exposure=score.FEATURE_OFF), CONFIG)
+    assert comp(s)["exposure"] == -30.0
+    assert "exposure" not in s.assumed and s.assumed == ()
+
+
+def test_feature_off_as_device_default_is_rejected(tmp_path):
+    text = ASSETS_TEXT.replace(
+        'exposure = "management-only"\nexposure_source = "docs/network/fw1-policy.md (SRV1',
+        'exposure = "feature-off"\nexposure_source = "docs/network/fw1-policy.md (SRV1',
+    )
+    assert text != ASSETS_TEXT
+    path = _write(tmp_path, "assets.toml", text)
+    with pytest.raises(score.ConfigError, match="feature-off is per-CVE only"):
+        score.load_assets(path)
+
+
+def test_the_four_overrides_load_with_reason_and_source():
+    assets = score.load_assets()
+    found = {
+        (device, ident): o
+        for device, a in assets.items()
+        for ident, o in a.overrides.items()
+        if (device, ident) in PROVEN
+    }
+    assert {k: o.exposure for k, o in found.items()} == PROVEN
+    for (device, _ident), o in found.items():
+        assert o.reason and o.review_date == "2026-12-21"
+        assert ("sw1-hardening.md" if device == "SW1" else "fw1-outside.md") in o.source
+        assert "vendor: https://" in o.source
+    # Only these four plus the KNOW-07 Terrapin override exist.
+    every = {(d, i) for d, a in assets.items() for i in a.overrides}
+    assert every == set(PROVEN) | {("FW1", "CVE-2023-48795")}
+
+
+def test_override_affects_only_its_own_device():
+    assets = score.load_assets()
+    cvss = nvd.Cvss("3.1", 8.8, "HIGH", "Primary")
+    for (device, ident), exposure in PROVEN.items():
+        for other in score.DEVICES:
+            c = score.Candidate(other, ident, score.LISTED, (), cvss)
+            i = score.inputs_for(c, assets[other], None, None)
+            if other == device:
+                assert i.exposure == exposure
+            else:
+                assert i.exposure == assets[other].exposure
+
+
+def test_management_only_and_feature_off_bands():
+    common = dict(cvss=9.8, kev="yes", percentile=1.0, epss=0.9, fixes=score.ENDED)
+    mgmt = score.score_row(base(exposure=score.MANAGEMENT_ONLY, **common), CONFIG)
+    assert mgmt.score == 84.2 and mgmt.band == "Critical"
+    off = score.score_row(base(exposure=score.FEATURE_OFF, **common), CONFIG)
+    assert off.score == 69.2 and off.band == "High"
+    assert mgmt.assumed == off.assumed == ()
+
+
+def test_json_round_trip_with_feature_off():
+    s = score.score_row(base(device="SW1", id="CVE-2017-3881", exposure=score.FEATURE_OFF), CONFIG)
+    row = json.loads(json.dumps(score.row_json(1, s)))
+    assert row["inputs"]["exposure"] == "feature-off"
+    assert row["components"]["exposure"] == -30.0
+    again = score.score_row(score.inputs_from_json(row), CONFIG)
+    assert json.loads(json.dumps(score.row_json(1, again))) == row
