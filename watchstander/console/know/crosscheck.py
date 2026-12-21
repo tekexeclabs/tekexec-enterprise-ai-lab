@@ -409,15 +409,32 @@ def main(
     return 1 if bad else 0
 
 
-def _panos_section(s, f, rows, args, cache_dir, when, transport, sleep) -> tuple[str, bool, bool]:
-    """The PAN-OS cross-check text, whether it is degraded, and whether vendor data exists."""
+@dataclass
+class PanosData:
+    """The vendor side of the PAN-OS cross-check (KNOW-02 rows) and the NVD lookup it needs."""
+
+    adv: panos_adv.Result | None
+    adv_error: str
+    vrows: list[panos_adv.Row]
+    vendor: dict[str, str]  # CVE -> KNOW-02 result of each shown row
+    vendor_ids: set[str]  # every CVE in the feed
+    no_cve: list[str]  # shown rows without a CVE ID (PAN-SA), cleaned
+    lookup: dict[str, dict] | None  # NVD records of vendor-affected CVEs NVD's lists lack
+    cross: list[Cross]
+    bad: bool
+
+
+def gather_panos(
+    s, f: Fetched, rows, platform, cache_dir, when, user_agent, transport, sleep
+) -> PanosData:
+    """Fetch the vendor advisories and build the cross rows (shared by crosscheck and score)."""
     adv, adv_error = None, ""
     try:
         adv = panos_adv.get_advisories(
             branch_of(f.device.version),
             cache_dir,
             offline=s is None,
-            user_agent=args.user_agent,
+            user_agent=user_agent,
             transport=transport,
             sleep=sleep,
             now=when,
@@ -428,9 +445,10 @@ def _panos_section(s, f, rows, args, cache_dir, when, transport, sleep) -> tuple
     vendor: dict[str, str] = {}
     vendor_ids: set[str] = set()
     no_cve: list[str] = []
+    vrows: list[panos_adv.Row] = []
     bad = adv is None or adv.stale or not adv.stored
     if adv is not None:
-        vrows, _total = panos_adv.build_rows(adv.data.pages, f.device.version, args.platform)
+        vrows, _total = panos_adv.build_rows(adv.data.pages, f.device.version, platform)
         for vr in vrows:
             cve = normalize_cve(vr.id)
             if cve is None:
@@ -456,8 +474,14 @@ def _panos_section(s, f, rows, args, cache_dir, when, transport, sleep) -> tuple
         lookup.update(nvd.records(res.data))
     cross = cross_rows(rows, vendor, vendor_ids, lookup, f.device, f.matched)
     bad |= any(c.group == "unknown" for c in cross)
-    text = render_cross(f, cross, adv, adv_error, no_cve, args.platform)
-    return text, bad, adv is not None
+    return PanosData(adv, adv_error, vrows, vendor, vendor_ids, no_cve, lookup, cross, bad)
+
+
+def _panos_section(s, f, rows, args, cache_dir, when, transport, sleep) -> tuple[str, bool, bool]:
+    """The PAN-OS cross-check text, whether it is degraded, and whether vendor data exists."""
+    p = gather_panos(s, f, rows, args.platform, cache_dir, when, args.user_agent, transport, sleep)
+    text = render_cross(f, p.cross, p.adv, p.adv_error, p.no_cve, args.platform)
+    return text, p.bad, p.adv is not None
 
 
 if __name__ == "__main__":
