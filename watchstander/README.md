@@ -378,6 +378,47 @@ uv run --env-file .env python -m console.know.explain --score ~/know-score.json 
     `validation`, `reasons`), `cost_usd`.
 - Explanations never change a score, a band, a rank or a device: the score file is read only.
 
+Version 0.9.0 adds **KNOW-09**: the Monday brief, one self-contained HTML page for a business
+owner first and an IT lead second, built from the score and explain files. No AI calls, no
+network, standard library only. Run it on the laptop after `score --json` and `explain --json`:
+
+```sh
+uv run python -m console.know.brief --score ~/know-score.json \
+    --explain ~/know-explain.json --out ~/monday-brief.html [--org NAME]
+```
+
+- **The page:** a title with the organization (`--org`, default "TEK EXEC lab"), the date the
+  score was generated and the AI label, then a "Terms used" line that spells out KEV, EPSS,
+  CVSS, NVD and EOL. Then:
+  - **This week at a glance:** per device, findings, Critical, High, KEV count and the
+    explanation status. Numbers come from the score file only.
+  - **Do these first:** the top 5 rows of the score file (its rank order), with device, ID,
+    band, score and a reason built by code from the components and inputs (for example "on the
+    known-exploited list (KEV); vendor no longer fixes this software (EOL); exposure not yet
+    checked"). No AI text.
+  - **Device by device:** the validated headline, situation, risks and actions, with band and
+    score for each finding taken from the score file and the citations as small gray `[F1]`
+    tags. An unavailable device shows its code-built fallback lines and says plainly that the
+    AI explanation was not available.
+  - **What we have not checked yet:** each device's AI unknowns, plus a code-built line for
+    every device whose default exposure is `unknown`.
+  - **Footer:** model, prompt version, the explain run's AI cost (and month to date), the score
+    file's freshness lines and NVD notice, and the review note.
+- **Printing:** "Print to PDF" in a browser gives about 2 to 3 US Letter pages. Bands are
+  colored and always carry the band word, so a black-and-white print still reads. A device
+  section is kept on one page where possible.
+- **Safety:** every string from either file goes through `html.escape` (AI text, IDs, notes,
+  freshness, notice). Inline CSS only: no JavaScript, no fonts, images or links that load
+  anything. Never in the page: the raw NVD descriptions (evidence D items), file paths,
+  environment values, usage-log contents or attempt reasons. Both input files are read only.
+- **Warnings** (in the page and on stderr): the score file is older than 24 hours; the explain
+  file's `score_generated_at` differs from the score file's `generated_at` (built anyway); a
+  device's explanation is unavailable.
+- **`--out`:** outside the repository, or git-ignored, as for `--json`; else exit 2. Written
+  with mode 0600. The same inputs give the same bytes, except the single `Built at` line.
+- **Exit code:** 0 ok; 1 stale or mismatched inputs, or any unavailable device; 2 bad
+  arguments or files (wrong `kind` or `schema`, unreadable JSON, incomplete rows).
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -726,3 +767,6 @@ rm -f ~/.local/state/watchstander/ai_usage.jsonl
 ```
 
 The score file, the KNOW caches and every earlier command are unchanged by 0.8.0.
+
+To roll back 0.9.0 (KNOW-09, laptop only): revert the PR. It adds no dependency, cache or state
+file. Delete any brief you wrote, if you no longer need it (`rm -f ~/monday-brief.html`).
