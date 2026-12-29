@@ -419,6 +419,67 @@ uv run python -m console.know.brief --score ~/know-score.json \
 - **Exit code:** 0 ok; 1 stale or mismatched inputs, or any unavailable device; 2 bad
   arguments or files (wrong `kind` or `schema`, unreadable JSON, incomplete rows).
 
+Version 0.10.0 adds **INT-01**: ServiceNow incidents for the top findings, never creating a
+duplicate. This is the first code that writes to an outside system. No AI calls, no lab
+connections. **Not yet tested against a real ServiceNow instance**: so far it has been tested
+only against a fake instance in the test suite (`tests/test_int_servicenow.py`).
+
+```sh
+# preview: no network, no credentials, prints every ticket in full
+uv run python -m console.know.tickets --score ~/know-score.json --explain ~/know-explain.json
+# create (the --create flag is the human approval step)
+uv run --env-file .env python -m console.know.tickets --score ~/know-score.json \
+    --explain ~/know-explain.json [--top N | --device DEVICE --id FINDING_ID] --create
+```
+
+- **Settings** (environment only, in the git-ignored `.env`): `WATCHSTANDER_SNOW_INSTANCE`
+  (`https://<name>.service-now.com`, nothing else: no user, port, path or query; one trailing
+  slash is fine), `WATCHSTANDER_SNOW_USER`, `WATCHSTANDER_SNOW_PASSWORD`. The user needs the
+  roles `itil` and `snc_basic_auth_api_access`. HTTP Basic auth over TLS, certificate checks on,
+  redirects never followed. The password, the Authorization header and reply bodies never appear
+  in output, logs or errors. A bad or missing setting: exit 2 before any request.
+- **Which findings:** by default the brief's "Do these first" list (top 5 by rank); `--top N`
+  (1 to 20); or `--device` with `--id` for exactly one finding. One ticket per finding.
+- **The key:** `correlation_id = watchstander:know:<device>:<finding id>`, from the score file
+  only. It does not change with rank, score, date or AI text, so a later run finds the same
+  ticket. A key outside `[A-Za-z0-9:._-]{1,100}` is skipped with an error (exit 1).
+- **The ticket** (table `incident`): `short_description` `[<band>] <device>: <finding id>`; a
+  plain-text `description` with the code-built reason, score and band, the score time, then the
+  validated AI risks and actions that cite this finding under "AI-generated, check before
+  acting." (or "No AI explanation is available for this finding."), the review note and the
+  correlation ID; `impact`/`urgency` by band (Critical 1/1, High 2/1, Medium 2/2, Low 3/3);
+  `correlation_id`; `correlation_display` "Watchstander Know". No `priority`: ServiceNow works
+  it out. Never in a ticket: the raw NVD descriptions, file paths, environment values, costs or
+  attempt reasons.
+- **How it avoids duplicates:** for each finding it first searches by `correlation_id`, and
+  every returned row must carry exactly that ID (ServiceNow ignores an invalid query part and
+  returns other rows). It creates only when nothing matches, sends at most one POST per finding
+  per run, and confirms every create by searching again.
+- **Outcomes** (one line per finding, then totals):
+  - `created`: posted, then found by search.
+  - `created, confirmed by search`: the POST outcome was unknown (timeout, connection lost after
+    sending, 3xx, 5xx, or a 2xx that is not JSON), and a search after 2, 5 or 10 seconds found it.
+  - `exists` (with the number); `exists, closed, but the finding is still present`.
+  - `duplicates`: two or more tickets carry this key. Nothing is created; a person should merge
+    them.
+  - `unknown`: the POST outcome was unknown and the ticket was still not found. Run the same
+    command again later: it searches first, so that is safe.
+  - `not created`: a 429, or the connection was never opened.
+  - `rejected (http-NNN)`: any other 4xx.
+- **The run stops at once** (nothing more is created) on: `auth` (401/403, so repeated failures
+  do not lock the account; check the user, the password and the two roles); `filter-ignored`;
+  `read-back-failed` (a created ticket is not found by search, or the reply did not carry our
+  ID; the ticket number is printed if there is one, so a person can check it); and any search
+  that still fails after retries. `not-json` means the instance answered with a web page: the
+  developer instance may be asleep, so open it from developer.servicenow.com.
+- **Stale inputs:** if the score file is more than 24 hours old, or the two files come from
+  different runs, the preview warns (exit 1) and `--create` refuses (exit 2) before any request.
+- **Exit code:** 0 all created or already there (or a clean preview); 1 anything else that ran;
+  2 bad arguments, settings or files.
+- **Limits:** tickets are never updated or closed by Watchstander: once a ticket exists, later
+  runs only report it. Two runs at the same moment could both create a ticket (the search and
+  the create are not one atomic step); run one at a time.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -770,3 +831,8 @@ The score file, the KNOW caches and every earlier command are unchanged by 0.8.0
 
 To roll back 0.9.0 (KNOW-09, laptop only): revert the PR. It adds no dependency, cache or state
 file. Delete any brief you wrote, if you no longer need it (`rm -f ~/monday-brief.html`).
+
+To roll back 0.10.0 (INT-01, laptop only): revert the PR and remove the three
+`WATCHSTANDER_SNOW_*` lines from `.env`. It adds no dependency, cache or state file. Tickets it
+created stay in ServiceNow: find them with the filter `correlation_display=Watchstander Know`
+and close them there by hand if they are not wanted.

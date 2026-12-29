@@ -6,7 +6,8 @@ This file is public. Keep it free of credentials, usernames, keys and serial num
    no `enable`, no `configure`. New device calls must be read-only and named in the PR.
 2. **No secrets in code, logs, output, tests or commits.** Secrets live only in root-only files
    under `/etc/watchstander/` on mon1, or, for API keys used on the laptop (`NVD_API_KEY`,
-   `WATCHSTANDER_ANTHROPIC_API_KEY`), in the git-ignored `watchstander/.env`, loaded with
+   `WATCHSTANDER_ANTHROPIC_API_KEY`, `WATCHSTANDER_SNOW_INSTANCE`, `WATCHSTANDER_SNOW_USER`,
+   `WATCHSTANDER_SNOW_PASSWORD`), in the git-ignored `watchstander/.env`, loaded with
    `uv run --env-file .env`.
    Never open `.env`; never read, print or copy secrets during development.
    Tests use fake values from `tests/fixtures/`.
