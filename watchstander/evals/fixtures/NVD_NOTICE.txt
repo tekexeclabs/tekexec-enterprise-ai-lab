@@ -1,0 +1,2 @@
+This product uses data from the NVD API but is not endorsed or certified by the NVD.
+Source: NVD CVE API 2.0, https://nvd.nist.gov/developers/vulnerabilities

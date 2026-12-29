@@ -1,0 +1,3677 @@
+{
+ "schema": 1,
+ "source": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+ "notice": "This product uses data from the NVD API but is not endorsed or certified by the NVD.",
+ "fetched_at": "2026-12-21T17:31:20Z",
+ "note": "EVAL-01: only the CVE records the matching cases need, copied unchanged from cached NVD API 2.0 replies.",
+ "items": [
+  {
+   "cve": {
+    "id": "CVE-2007-5547",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2007-10-18T20:17:00.000",
+    "lastModified": "2026-06-16T22:46:22.650",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Cross-site scripting (XSS) vulnerability in Cisco IOS allows remote attackers to inject arbitrary web script or HTML, and execute IOS commands, via unspecified vectors, aka PSIRT-2022590358.  NOTE: as of 20071016, the only disclosure is a vague pre-advisory with no actionable information. However, since it is from a well-known researcher, it is being assigned a CVE identifier for tracking purposes."
+     },
+     {
+      "lang": "es",
+      "value": "Vulnerabilidad de secuencias de comandos en sitios cruzados (XSS) en Cisco IOS permite a atacantes remotos inyectar secuencias de comandos web o HTML de su elecci\u00f3n, y ejecutar comandos IOS, a trav\u00e9s de vectores no especificados, tambi\u00e9n conocida como PSIRT-2022590358. NOTA: a fecha de 16/10/2007, la \u00fanica revelaci\u00f3n es un vago preaviso sin informaci\u00f3n de uso inmediato. Sin embargo, dado que proviene de un investigador reputado, se le ha asignado un identificador CVE con prop\u00f3sito de seguimiento."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-79"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5802E2D8-7069-474C-826F-AEE7B50BFE34"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://osvdb.org/43742",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://www.irmplc.com/index.php/111-Vendor-Alerts",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://osvdb.org/43742",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "http://www.irmplc.com/index.php/111-Vendor-Alerts",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2011-0946",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2011-10-03T23:55:03.423",
+    "lastModified": "2026-06-16T23:28:20.390",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "The NAT implementation in Cisco IOS 12.1 through 12.4 and 15.0 through 15.1, and IOS XE 3.1.xSG, allows remote attackers to cause a denial of service (device reload or hang) via malformed NetMeeting Directory (aka Internet Locator Service or ILS) LDAP traffic, aka Bug ID CSCtd10712."
+     },
+     {
+      "lang": "es",
+      "value": "La implementaci\u00f3n de NAT en Cisco IOS v12.1 a v12.4 y v15.0 a v15.1, y en Cisco IOS XE v3.1.xSG, permite a atacantes remotos causar una denegaci\u00f3n de servicio (reinicio o bloqueo del dispositivo) a trav\u00e9s de tr\u00e1fico LDAP mal formado de Directorio de NetMeeting (tambi\u00e9n conocido como Internet Locator Service o ILS). Se trata de un problema tambi\u00e9n conocido como Bug ID CSCtd10712."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+        "baseScore": 7.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-noinfo"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.1.0sg:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FA5F84EF-1C19-4AB3-BD01-A3DE47B2A46A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.1.1sg:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7E021FDA-0D92-4A81-8721-EED507426922"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "12.1",
+          "versionEndIncluding": "12.4",
+          "matchCriteriaId": "58CAA286-3C87-44E6-8EDB-7677D9C5A893"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.0",
+          "versionEndIncluding": "15.1",
+          "matchCriteriaId": "537031DB-5ADF-475E-BFFA-9092652BF2B6"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://tools.cisco.com/security/center/viewAlert.x?alertId=24117",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080b95d4d.shtml",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://tools.cisco.com/security/center/viewAlert.x?alertId=24117",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.cisco.com/en/US/products/products_security_advisory09186a0080b95d4d.shtml",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2011-4661",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2020-02-12T17:15:11.593",
+    "lastModified": "2026-06-16T23:35:12.213",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A memory leak vulnerability exists in Cisco IOS before 15.2(1)T due to a memory leak in the HTTP PROXY Server process (aka CSCtu52820), when configured with Cisco ISR Web Security with Cisco ScanSafe and User Authenticaiton NTLM configured."
+     },
+     {
+      "lang": "es",
+      "value": "Se presenta una vulnerabilidad de p\u00e9rdida de memoria en Cisco IOS versiones anteriores a 15.2(1)T, debido a una p\u00e9rdida de memoria en el proceso de HTTP PROXY Server (tambi\u00e9n se conoce como CSCtu52820), cuando se configur\u00f3 con Cisco ISR Web Security con Cisco ScanSafe y User Authenticaiton NTLM configurado."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "Cisco",
+        "product": "IOS",
+        "versions": [
+         {
+          "version": "before 15.2(1)T",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 3.6
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:N/A:P",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-11-15T16:22:26.896212Z",
+        "id": "CVE-2011-4661",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-772"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "15.2\\(1\\)t",
+          "matchCriteriaId": "B6F15326-75ED-4ABC-A49E-4418A0614CBE"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://www.cisco.com/c/en/us/td/docs/ios/15_2m_and_t/release/notes/15_2m_and_t/152-1TCAVS.html",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://www.cisco.com/c/en/us/td/docs/ios/15_2m_and_t/release/notes/15_2m_and_t/152-1TCAVS.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2013-1142",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2013-03-28T23:55:01.547",
+    "lastModified": "2026-06-16T23:50:54.727",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Race condition in the VRF-aware NAT feature in Cisco IOS 12.2 through 12.4 and 15.0 through 15.2 allows remote attackers to cause a denial of service (memory consumption) via IPv4 packets, aka Bug IDs CSCtg47129 and CSCtz96745."
+     },
+     {
+      "lang": "es",
+      "value": "Condici\u00f3n de carrera en la funcionalidad VRF-Aware NAT en Cisco IOS 12.2 a la 12.4 y 15.0 a la 15.2, permite a atacantes remotos provocar una denegaci\u00f3n de servicio (consumo de memoria) a trav\u00e9s de paquetes IPv4. Aka Bug IDs CSCtg47129 y CSCtz96745."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+        "baseScore": 7.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-362"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "12.2",
+          "versionEndIncluding": "12.4",
+          "matchCriteriaId": "FBB64D7E-7C96-4A3D-BA83-60EE8D5DFB21"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.0",
+          "versionEndIncluding": "15.2",
+          "matchCriteriaId": "1323F129-71BA-4267-83F1-5F1A5894BA3F"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20130327-nat",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityNotice/CVE-2013-1142",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20130327-nat",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityNotice/CVE-2013-1142",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2014-4156",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2020-01-27T15:15:11.747",
+    "lastModified": "2026-06-17T00:09:31.053",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Proxmox VE prior to 3.2: 'AccessControl.pm' User Enumeration Vulnerability"
+     },
+     {
+      "lang": "es",
+      "value": "Proxmox VE versiones anteriores a 3.2: Vulnerabilidad de Enumeraci\u00f3n de Usuario de \"AccessControl.pm\"."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "baseScore": 5.3,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 1.4
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+        "baseScore": 5.0,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 10.0,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-203"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:virtual_environment:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.2",
+          "matchCriteriaId": "FA7BE083-86CA-449C-ABD4-5D0F3D00CA46"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2014/06/17/16",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Patch",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/68028",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2014/06/17/16",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Mailing List",
+       "Patch",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/68028",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2016-5685",
+    "sourceIdentifier": "security_alert@emc.com",
+    "published": "2016-11-29T15:59:00.200",
+    "lastModified": "2026-06-17T00:49:52.347",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Dell iDRAC7 and iDRAC8 devices with firmware before 2.40.40.40 allow authenticated users to gain Bash shell access through a string injection."
+     },
+     {
+      "lang": "es",
+      "value": "Los dispositivos Dell iDRAC7 e iDRAC8 con firmware en versiones anteriores a 2.40.40.40 permiten a usuarios autenticados obtener acceso al shell Bash a trav\u00e9s de una inyecci\u00f3n de cadena."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security_alert@emc.com",
+      "affectedData": [
+       {
+        "vendor": "Dell EMC",
+        "product": "iDRAC7 and iDRAC8",
+        "versions": [
+         {
+          "version": "firmware before 2.40.40.40",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV30": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 8.8,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 5.9
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:S/C:C/I:C/A:C",
+        "baseScore": 9.0,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "SINGLE",
+        "confidentialityImpact": "COMPLETE",
+        "integrityImpact": "COMPLETE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 8.0,
+       "impactScore": 10.0,
+       "acInsufInfo": true,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-74"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac7_firmware:*:*:*:*:*:*:*:*",
+          "versionEndIncluding": "2.30.30.30",
+          "matchCriteriaId": "2A6BAA26-9F81-4B51-8898-0B1CEB980A7C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac8_firmware:*:*:*:*:*:*:*:*",
+          "versionEndIncluding": "2.30.30.30",
+          "matchCriteriaId": "3237F85F-972C-4701-A57A-2DE97488FC22"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:dell:idrac7:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6B004193-6FCE-4E0C-9B3F-D56B4605701B"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:dell:idrac8:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B0591F64-CBB4-440D-AB35-F8D5AC8A536B"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://en.community.dell.com/techcenter/extras/m/white_papers/20443326",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/94585",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://en.community.dell.com/techcenter/extras/m/white_papers/20443326",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/94585",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2016-6384",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2016-10-05T17:59:02.727",
+    "lastModified": "2026-06-17T00:50:56.587",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Cisco IOS 12.2 through 12.4 and 15.0 through 15.6 and IOS XE 3.1 through 3.17 and 16.2 allow remote attackers to cause a denial of service (device reload) via crafted fields in an H.323 message, aka Bug ID CSCux04257."
+     },
+     {
+      "lang": "es",
+      "value": "Cisco IOS 12.2 hasta la versi\u00f3n 12.4 y 15.0 hasta la versi\u00f3n 15.6 e IOS XE 3.1 hasta la versi\u00f3n 3.17 y 16.2 permiten a atacantes remotos provocar una denegaci\u00f3n de servicio (recarga del dispositivo) a trav\u00e9s de campos manipulados en un mensaje H.323, vulnerabilidad tambi\u00e9n conocida como Bug ID CSCux04257."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 3.6
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+        "baseScore": 7.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "12.2",
+          "versionEndIncluding": "12.4",
+          "matchCriteriaId": "FBB64D7E-7C96-4A3D-BA83-60EE8D5DFB21"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.0",
+          "versionEndIncluding": "15.6",
+          "matchCriteriaId": "650EB42C-D85F-482B-972D-7DCAC210DC48"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "3.1",
+          "versionEndIncluding": "3.17",
+          "matchCriteriaId": "972A3BB5-EE95-444D-A492-3A9231448BF3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "47C86D01-6B26-4BAB-8B61-598823230DC7"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20160928-h323",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/93209",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.securitytracker.com/id/1036914",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20160928-h323",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/93209",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.securitytracker.com/id/1036914",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2018-15776",
+    "sourceIdentifier": "security_alert@emc.com",
+    "published": "2018-12-13T22:29:00.377",
+    "lastModified": "2026-06-17T01:43:06.000",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Dell EMC iDRAC7/iDRAC8 versions prior to 2.61.60.60 contain an improper error handling vulnerability. An unauthenticated attacker with physical access to the system could potentially exploit this vulnerability to get access to the u-boot shell."
+     },
+     {
+      "lang": "es",
+      "value": "Dell EMC iDRAC7/iDRAC8 en versiones anteriores a la 2.61.60.60 contiene una vulnerabilidad de manejo incorrecto de errores. Un atacante no autenticado con acceso f\u00edsico al sistema podr\u00eda explotar esta vulnerabilidad para obtener acceso al shell u-boot."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security_alert@emc.com",
+      "affectedData": [
+       {
+        "vendor": "Dell EMC",
+        "product": "iDRAC",
+        "versions": [
+         {
+          "version": "iDRAC7",
+          "lessThan": "2.61.60.60",
+          "versionType": "custom",
+          "status": "affected"
+         },
+         {
+          "version": "iDRAC8",
+          "lessThan": "2.61.60.60",
+          "versionType": "custom",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV30": [
+      {
+       "source": "security_alert@emc.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:P/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 6.4,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "PHYSICAL",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 0.5,
+       "impactScore": 5.9
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 6.8,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "PHYSICAL",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 0.9,
+       "impactScore": 5.9
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:L/AC:L/Au:N/C:P/I:P/A:P",
+        "baseScore": 4.6,
+        "accessVector": "LOCAL",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 3.9,
+       "impactScore": 6.4,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-noinfo"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac7_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.61.60.60",
+          "matchCriteriaId": "ACBCB009-3BF0-48D8-9F79-7466D3337F72"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac8_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.61.60.60",
+          "matchCriteriaId": "B452829A-3012-44C8-B0EB-176CD61DEE07"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://www.securityfocus.com/bid/106233",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "https://www.dell.com/support/article/us/en/19/sln315190/dell-emc-idrac-multiple-vulnerabilities-cve-2018-15774-and-cve-2018-15776-?lang=en",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://www.securityfocus.com/bid/106233",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "https://www.dell.com/support/article/us/en/19/sln315190/dell-emc-idrac-multiple-vulnerabilities-cve-2018-15774-and-cve-2018-15776-?lang=en",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2020-3225",
+    "sourceIdentifier": "psirt@cisco.com",
+    "published": "2020-06-03T18:15:20.543",
+    "lastModified": "2026-06-17T03:17:42.093",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Multiple vulnerabilities in the implementation of the Common Industrial Protocol (CIP) feature of Cisco IOS Software and Cisco IOS XE Software could allow an unauthenticated, remote attacker to cause an affected device to reload, resulting in a denial of service (DoS) condition. The vulnerabilities are due to insufficient input processing of CIP traffic. An attacker could exploit these vulnerabilities by sending crafted CIP traffic to be processed by an affected device. A successful exploit could allow the attacker to cause the affected device to reload, resulting in a DoS condition."
+     },
+     {
+      "lang": "es",
+      "value": "M\u00faltiples vulnerabilidades en la implementaci\u00f3n de la funcionalidad Common Industrial Protocol (CIP) de Cisco IOS Software y Cisco IOS XE Software, podr\u00edan permitir a un atacante remoto no autenticado causar la recarga de un dispositivo afectado, resultando en una condici\u00f3n de denegaci\u00f3n de servicio (DoS). Las vulnerabilidades se deben a un procesamiento de entrada insuficiente del tr\u00e1fico CIP. Un atacante podr\u00eda explotar estas vulnerabilidades mediante el env\u00edo de tr\u00e1fico CIP dise\u00f1ado para ser procesado por un dispositivo afectado. Una explotaci\u00f3n con \u00e9xito podr\u00eda permitir al atacante causar que el dispositivo afectado se vuelva a cargar, resultando en una condici\u00f3n DoS."
+     }
+    ],
+    "affected": [
+     {
+      "source": "psirt@cisco.com",
+      "affectedData": [
+       {
+        "vendor": "Cisco",
+        "product": "Cisco IOS 12.2(55)SE",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
+        "baseScore": 8.6,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "CHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 4.0
+      }
+     ],
+     "cvssMetricV30": [
+      {
+       "source": "psirt@cisco.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
+        "baseScore": 8.6,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "CHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 4.0
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+        "baseScore": 7.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-11-15T16:21:15.739618Z",
+        "id": "CVE-2020-3225",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "psirt@cisco.com",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     },
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(44\\)ex:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E632468F-4B62-4937-8CA6-5B8023451F80"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(44\\)ex1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C853E612-2C4B-4595-AD6F-22E34B68C69A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(46\\)se1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A6DA25F2-2404-4DFA-9FB7-CE9DEA57ABBC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(46\\)se2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "49E8D759-07E9-49DB-B8EB-A9C06A8D8031"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D7EF0685-7BEF-4F84-902C-DFE533CD2F34"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0F114FD7-F62C-4A24-9CE6-C9A7136465F4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "892F72BE-B65F-4271-9042-3B459DFBB43C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7715D0D0-E8B2-444A-A590-7B5B0BFA713F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1B526DE1-EEA7-47E4-B291-09C02F018A16"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(50\\)se5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5ECDE91B-EA0E-4938-BC64-6A2A7DAF2A2B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(52\\)se:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5898745E-C1D3-4D0E-8476-2EEAA4327B5C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(52\\)se1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "887C5632-F3F7-4EDB-A065-D81F64A9B15C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CF4F2951-FF09-45FC-81BD-7C8C6C7CD1D6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FD7C3DF8-2B59-41EB-A151-15E46348DF9B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "700DDE2E-922C-426F-8751-BADD15055AD7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4D6CA171-4BE2-4204-BDAB-EA19BCD4842A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "84766AF1-DC74-4D64-A4E1-56B377D6CE48"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5D4A0517-EF86-4655-B4B4-246ED3A84803"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "360F3E49-D75A-4ACE-B775-14055272C861"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5362C676-5002-4ABC-9C60-97D4B65A399D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se11:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0D14EB41-CD6A-483A-8F68-9072E436807D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se12:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DC201905-7DBF-4E2B-B732-62641F51C170"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se13:*:*:*:*:*:*:*",
+          "matchCriteriaId": "377669B9-952D-4527-9C24-E6713E749C1A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(55\\)se13a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A83236DB-AF3D-44F8-9B5A-7B35B05C3EDD"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(58\\)se:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F9D38633-31AE-42E9-8FFA-77C8EFA9AABB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(58\\)se1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A6D6D9CC-70F0-475C-8AB0-48980596BE47"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(58\\)se2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BEECEF97-EC6A-43C8-A7AB-5C48948183FA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:12.2\\(60\\)ez16:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C2950C7F-EEB9-4956-937D-CD978AAC2E44"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(1\\)ey:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5AF55C0A-768F-445A-AF40-2B553363AF18"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(1\\)ey1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C9E7D5CC-521E-4B2A-B6DB-D2A49D31DE4B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(1\\)ey2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "10D75DC6-D7B1-46D2-ABEF-97D908992FF1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ek:*:*:*:*:*:*:*",
+          "matchCriteriaId": "114E5F13-3F15-418B-A0AF-038BEABF8445"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ek1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "694AA98F-2705-477E-B2EE-75D2CEDB263B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ex2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7760B1FF-BC56-49F4-8020-439EA2F53AC5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ex8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "02ABF12A-78BD-459D-BF53-065A56C385AD"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ey:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A8AC1EA3-AD9C-4AE1-91B6-4EBD22B77D47"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ey1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F6CA27BF-13BC-4C13-A049-FA50247ACE9D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ey2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "82C8B101-CB42-43CF-98CE-44EE5FBC9BF2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)ey3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "054583DC-AAF8-4BF0-AC13-5A488476C161"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se:*:*:*:*:*:*:*",
+          "matchCriteriaId": "85A9B13E-8CF7-4879-8C33-8E690291335F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0A634C47-2FD6-4106-86B6-DD465A5394E4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "05DDA3F8-7207-4FC9-B491-F49418975D5A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "91E64DDB-BF0A-4CCF-A01A-B45A9D566C0F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1E28EAD6-BD32-4DD7-9558-6E7F5264DCA9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D09AEBD6-56E7-4D22-B300-C904464FE75F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8AD98F15-F847-4968-8A9E-D4D5D2ED4FE0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "97525468-9E3E-4E34-8319-B4DFB51BC4D2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "611A649F-161B-4683-98D5-4C8150838039"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F414ABC6-B95C-48ED-BC15-817356248776"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "137D26AB-CA68-4CBC-91E8-8C0901D5BF19"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se10a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "343F5C35-A0C0-4747-95BA-D4044C64508B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se11:*:*:*:*:*:*:*",
+          "matchCriteriaId": "713C55A8-F24D-45FE-88AA-1D1EFEC88339"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se12:*:*:*:*:*:*:*",
+          "matchCriteriaId": "11F7D280-D099-495F-B860-D96F485BAF81"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se13:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B62A7038-EBCF-4996-8795-3BF95CBDE6B2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)se13a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E212B3A0-5A20-40B7-BBF6-CC420B0C86AE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.0\\(2\\)sg11a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "AAAC6B58-6FC4-459B-9663-4FDC6A6F8DE4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(1\\)ey:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2D601E90-6F2A-4C66-97A2-152031C88DB6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D3A156FE-590E-49DB-819D-4103D629829D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C1F6C767-042C-4277-90F4-F81D9AFFF227"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D33DB919-4F82-43C6-830A-A9D4FC043B42"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "72782F95-948D-489B-A19A-9DAB825DFE4B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4F904CD0-8609-47F7-988C-613DE26BDBB6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "AC3A39FE-69F6-4BB9-A9CE-D516A3802538"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e5a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "AB9B7058-3467-4CCE-B9A4-71CF8143FEC8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e5b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "90447919-CC40-4CA5-A488-2FCF0F25ABE1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DEF74559-F418-48EA-9CA7-A9574CAFC97E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A5A1ADB8-DF62-4CB6-8075-2F0956BB0126"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e7b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E2C787A4-4AF4-49F1-AA10-F5CF51AE17AA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "EB0F2B2A-F273-4166-826F-88B54A480BB9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "194D54FC-F399-4C86-AE04-FB3FD828DDA0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)e10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D1C85E0E-A920-4501-AC23-0F7534CF88EC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)ea:*:*:*:*:*:*:*",
+          "matchCriteriaId": "50CB7858-C857-41E2-9E5D-9368EEC2825E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)ea1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "10438F4B-281D-4C2F-B4C3-DC3D47B0033A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)ea2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "681E360E-2287-4BE7-8228-77C235DFA901"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)ea3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "81800178-449A-4B61-9611-5FB2FC4DBC75"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)eb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F7316ED4-FABD-49E0-AA21-394D327435F9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)eb1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "24A56EF3-4E88-4220-846A-A9BE1E496311"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2\\)eb2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DAA77FEC-51CE-4D0B-9D1F-7BF1A28D30A9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(2b\\)e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0687FD87-BAED-4776-9B94-3C9EA7CCE79A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)e1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "757000B2-A8EB-464A-9A2D-EC4D920A0569"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)e2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "102BF855-ED1C-4D26-85D9-74B2BE0E9CF4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)e3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B42618DF-F118-41A7-96E5-24C229DA020E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)e4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "26F6FC68-BF4A-4511-8B46-A93C81E349B1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)e5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7582DA8C-2360-4E8C-90F8-6194F269CD1D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(3\\)ea:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A9D6FBCE-F1F0-437B-A9B0-57F717C974F1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)e9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "62F908B0-7ECE-40F8-8549-29BD1A070606"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)e10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "378E67DD-779C-4852-BF29-38C2DFFB1BBB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BBF92BEC-AA46-46DF-8C1E-956F3E506E69"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8C226FE9-61A0-4873-B277-1B8ADB397B32"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2D9C3A73-E4E1-4C0F-86D4-B796069E4EE7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FD5BD905-75C3-47AE-8D19-6225BD808B37"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "56DE452A-6852-4879-9187-8A152E6E260E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9A6367C8-C9D7-4965-BD9C-1DD4A2FCE2D0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BD3047E4-BCC3-41A7-9DCD-15C25D14EC44"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7785E177-C04E-4170-9C35-B4259D14EA85"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8CAE727E-E552-4222-8FF0-6146A813BDEE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ea9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C7850295-C728-4448-ABA7-D01397DBBE5A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ec1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "65589A68-58A4-4BD4-8A26-C629AE610953"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)ec2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C8A64C8F-6380-47CA-8116-E3438B953F84"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)jaz:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BAE38B2F-F6AB-44E2-89BE-F71796FE1942"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(4\\)jaz1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6D4358B9-F3DB-46AC-A3A8-114E25F676DA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F112DE64-0042-4FB9-945D-3107468193E5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)e1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E027FB12-862F-413E-AA2B-4BBD90AE3650"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)e2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DD28874B-148A-4299-9AA1-67A550B25F8C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)e2b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "45B80CBC-961F-4EE8-A998-C0A827151EDE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)e2c:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E7131776-5DEB-4B96-8483-B81B538E24FA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5\\)ea:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BE991877-18E0-4374-A441-C2316085CCA6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(5a\\)e1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "757EB1A1-4764-4108-9AB1-F33CF9CEE574"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "199DCF1B-8A1E-47CC-87A6-64E6F21D8886"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e0a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C5B78669-3B28-4F1D-993D-85282A7D0E96"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e0c:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DD05109E-1183-419D-96A1-9CD5EA5ECC3C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D3C73A3A-4B84-476F-AC3C-81DCB527E29A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e1a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7551128E-9E23-4C42-A681-6BE64D284C93"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e1s:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0EB7BFE1-06ED-4B45-8B4F-2B309B8D6342"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e2a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1758F264-96F9-4EE9-9CA9-AD5407885547"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)e3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5ABE0470-E94A-4CAF-865D-73E2607A0DC1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(6\\)eb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A9CCD7E3-C62B-4151-96FF-1175D4896E95"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(7\\)e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6437E689-A049-4D48-AB7A-49CA7EBDE8B6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(7\\)e0b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A4C12918-E5BB-465E-9DA4-06B7351DD805"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(7\\)e0s:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4862C453-8BD7-4D53-B2D6-CE3E44A4915A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(7a\\)e0b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1374E243-4EC2-4A81-991C-B5705135CAD2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.2\\(7b\\)e0b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6ECA6101-94BA-4209-8243-A56AF02963EA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "71493AA2-49E9-4FF5-AC29-DC2426973EC6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja1n:*:*:*:*:*:*:*",
+          "matchCriteriaId": "49DAE7DA-E0D3-4434-AD75-C8894D939A83"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "85F96295-2E72-4C23-B973-791B4A2B63F9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A8555124-BAFA-45D4-8208-ED1172D55F53"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A313DD0B-C9A9-4731-A486-EE1BCBA3B1F6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "04B9D9B5-807F-494B-9ED2-7F4BDB32432A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6089D71A-8D46-4819-80E9-8A29BCA47EDE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "21678FDA-D2B4-4041-A52D-C7AA562FD086"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja11:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F6EB0CFF-88F5-4193-8896-B3E4BA8D1AD7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ja12:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4E532352-99A6-4E45-B0E7-7F04DA411820"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jaa:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D3BD12E4-2ADA-4E3D-A12D-FF0E1031D677"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jaa1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "EAE1AD0D-C3E9-488C-89CB-F2342CF6D5A0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jax:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1AAC643B-AA58-42EA-A777-52FCF6065F9B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jax1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9CFB57C3-6CDF-46D1-858D-D5234956653D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jax2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "330125E6-3645-40B5-8E64-009B622090B0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "02D874DF-54A1-47C7-B3D9-A9CE41A42418"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1485E3A5-A586-408A-8325-7572779DD0E6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2244E538-6B35-44E0-B93E-60B773745A99"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F9DB6B2A-19D2-4684-B07F-5D42EC850A8E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DDC1C381-4795-4992-BE3C-9615E005DE46"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "80188F84-30DE-46AC-8E0C-984126B77CC6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DECBF0A9-D84F-40A2-AC61-A9C59C819787"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb6a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C9F129CF-FB92-49E9-BD86-90DDB8218FF5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jbb8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9C288D58-F765-4403-BF18-CC0A62B1AA60"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D4CF8146-FBF4-48F9-8BF0-61ACB2B3524E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "27357CD7-3E9E-4EF2-A5D4-A6BC44952FD2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4246ACD7-DBCF-4CE6-B9B8-D44AAB2DEC8C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1046E19B-DB53-418A-BFEC-5CD4492E6626"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0062D992-D990-4EC9-BABD-2EFFF84254D1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CC81B74C-4F63-46E8-ACF4-EB707853580A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A3C779C9-3B83-4B26-8942-B8475FB3B5D1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "02ACA99D-5784-4F5F-AB83-F55DF8774E94"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DFFB9F99-8751-442B-9419-C2AB522D2ADC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jc14:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5E33FD88-8183-40EF-97A1-2766A4BBFBE5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd:*:*:*:*:*:*:*",
+          "matchCriteriaId": "34D7D48C-9FA1-45DB-B206-437E8ECBF53D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "3626B216-43E8-4E60-96E5-7CAA0CB67F65"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D9B59D8B-E71A-4671-BA0B-00E56498E280"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "956C0089-E5AE-4289-B6D7-A8AB3C39AAA8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "333468BC-41F0-46ED-9561-D7D2CE6AC267"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "09DBAA17-61D7-4EE4-A70D-A7200DF36C58"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DF17EADC-5812-47FD-A243-287837CEC1E6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5733BCBA-B3CE-4B18-9F7B-51CE17AAEF89"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BE8CF99C-B097-4964-B07C-FBB28EB37681"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd11:*:*:*:*:*:*:*",
+          "matchCriteriaId": "79DC64FF-E6F4-4FEE-87A2-14DF0DA55B23"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd12:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CBA4B81F-7FCA-4666-8602-F6C77A4673E8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd13:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E2403659-B7AD-40CE-AF88-FE2BEF0929E4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd14:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7D1F53B1-E9FA-4480-8314-C531073B25CF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd16:*:*:*:*:*:*:*",
+          "matchCriteriaId": "498030A3-0AFF-4D74-98D6-74C9447E5B79"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jd17:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BDCBDB71-59D7-481E-84FF-8772930F857B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)je:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2955A319-04AC-4D0C-80B7-0C90503908C3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B0EF13B6-A743-41D1-BB31-F17C3586C8AF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0B4F7A75-1D0B-4F55-868C-99DBB67AE1AB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "37875B18-434B-4218-BAAF-2B593E188180"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "26BAC234-D00C-4407-A1FE-E45A14D1BDAB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C42E2869-F179-49B7-A4E8-0F4E8EA953CB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7A58711A-F8C9-4F25-97D7-AE8AE64F3912"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BF4E7B19-75DF-4811-BEE9-28E7B15ED6F0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DE3ECC04-345F-4DAE-98F7-04E082BAEC3B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6A919122-DE62-4032-80DF-F77C1D80B387"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9C5B0248-7C59-49F7-A1BC-FE6F5A8E535B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf13:*:*:*:*:*:*:*",
+          "matchCriteriaId": "06216CEE-F15D-4B31-A5A3-B2C226E2D25B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jf99:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F1BDD2AB-E1DC-4DD3-93AD-EE6348942EE4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jg:*:*:*:*:*:*:*",
+          "matchCriteriaId": "746D8C22-4A3E-4EDB-96A1-923EFF2FD5C2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jg1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8BB02DEB-81D4-4A05-BDD5-3B8BC7184159"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jh:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B18C3383-28B0-435E-AF08-9739DADAE4E2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jh1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "08C9CA39-3515-4226-8453-0B5FC62546D1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ji1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "19AAE85B-A2E3-4758-9DAF-B4BD7C667DA2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ji3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1658FFCF-7433-4AFB-9D59-BD6CC14A4D28"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ji4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D2CA6116-2C6B-431B-BA88-63B180A00DA0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)ji5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C2377350-7B69-4C49-889A-D63A3E4C1002"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jj:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8AD90F4A-2A86-4A98-A157-D93C382717A7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jj1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B8FB2D76-9BE1-4C39-A3B0-BD6F45E20E11"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1739E9AD-154D-40C2-A761-F7133BC06C3D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk1a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "16F1C76C-62EE-4D93-8730-E923E3FD413D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk1t:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2AEB7B3E-4E91-477F-BD62-9A28578CCA80"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk2a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7C8DF3B4-A424-4B70-9116-28E2C4DFB776"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4677B840-6636-4D8C-9E1C-47FEB8F3116A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jk99:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E97BD4E2-154B-4984-A094-EDC95726C760"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn:*:*:*:*:*:*:*",
+          "matchCriteriaId": "32E6CCE7-88BB-4F4F-9253-EC67B5076767"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FFD112AD-9D7D-45C1-80DE-96037B425F98"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "AFFDA314-0FAA-4BF7-AEED-DF2509B74E09"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2EBD0947-656E-4CB0-9B4F-1A1F7AA360C1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A5D6C6EE-CFD9-49A9-8784-498560847737"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5187A9D2-A057-40E7-84E1-89BE32AFA95C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FFEE60A6-9E75-4B20-A06D-411E774511B7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1451BB33-6BE0-4F4A-A193-14E13DECEE20"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5F0FC09E-8C60-4EAC-B729-3BE3524E6F08"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn11:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DD355DC3-51F1-4CEA-98B1-E08EEE03BFD0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn13:*:*:*:*:*:*:*",
+          "matchCriteriaId": "49B4A0C4-B0CF-4040-9EB0-1529BCAD0DF9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn14:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4071E320-789E-4E1D-982B-C265F4228FEA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jn15:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8EC38DE9-5D5D-452A-AC42-C1D24418FDB4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9BC3CD43-F30A-484B-9285-D925C1262212"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F807A36A-9363-40F1-9B20-E5C4D503EB1D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5200C1CD-DEAB-44FD-970D-098F3E01F36B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E8E71841-512D-483C-A911-86EA745AC00E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BBB655C5-2D7B-4ED5-89D6-4ED613CF3934"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BAE556AB-093C-4992-8F5B-F240526AAA64"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnb6:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4BA0BCD1-4E75-4F39-B960-4B6B1B357442"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnc:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F17F3285-80E8-4BE5-8704-3379CF326601"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnc1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9669DF61-DDC5-498D-906A-494D56BAE450"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnc2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "00B0502B-3363-4F3C-A147-8888B894635B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnc3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "689327CA-F302-49FC-9365-F09E4A60E8FC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnc4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "571ECF0D-06C6-4371-891C-FB68A3093F53"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnd:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8A38CF1F-37D9-4CBD-8B98-C24637FF7F56"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnd1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0886F6DC-C590-48A0-BE27-6CD778EB37FA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnd2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8552242D-0A93-4841-83F9-EA4D7F58938E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnd3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4D0667D1-B4EC-4FF0-AC5D-9C1B04D84099"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnp:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F45D0EFD-784A-4CDB-8FDB-41F6869B4735"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnp1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "942CC01D-ED6E-4731-A61B-75CDF219F760"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jnp3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "59CA018E-5160-40AE-953D-9559F23D2EAF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpb:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BBA595EF-8718-4477-8EEC-EA948C14F091"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpb1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4CDCADB1-EA01-41AF-9D96-A6EDE42D7A9C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc:*:*:*:*:*:*:*",
+          "matchCriteriaId": "13763901-2D7B-485D-A957-E30587BCEB88"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8B213166-77E2-4E13-8769-FA8AF6EEC33A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7A3C0371-223A-433C-B8A3-C24A499EB82F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A066A001-830B-4407-A5CD-AB99059C190E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "83B45095-526D-4BC5-A16B-6B5741F07FD8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpc99:*:*:*:*:*:*:*",
+          "matchCriteriaId": "51AA5D4E-5236-44DA-AA1A-E5E7A9DC8E64"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpd:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C4A9F7DF-BB18-46FC-B471-3FC41F4CCD01"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpi:*:*:*:*:*:*:*",
+          "matchCriteriaId": "20E0326F-98A1-48B4-945D-D8603D5A8609"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpi3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5F06709E-F260-4E1A-A79D-DBD63F458CC4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios:15.3\\(3\\)jpj:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2F69B4F2-4A03-4383-8958-11EE154A7350"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.3.0xo:*:*:*:*:*:*:*",
+          "matchCriteriaId": "930678B3-1527-4967-9D8F-27FC0DA060AB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.3.1xo:*:*:*:*:*:*:*",
+          "matchCriteriaId": "58A34268-7618-48D2-8872-27B5B624543B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.3.2xo:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C2017A75-CC29-4161-85CB-7A531E5ABB3C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.6.5be:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C0AD00E6-A155-4CCB-B329-7B536BEBC976"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.8.9e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "672B77C7-0E6B-496D-9ACC-6AD965319B35"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.8.10e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2CA1D885-2270-4370-9F3F-CA80B0E96DD5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:3.10.3e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "20286676-70FF-471C-9612-74E5F0ECB8E0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.3.9:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2C09F0A2-B21F-40ED-A6A8-9A29D6E1C6A8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.3.10:*:*:*:*:*:*:*",
+          "matchCriteriaId": "32BA13F4-EF9C-4368-B8B1-9FD9FAF5CEFF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.6.7:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DBFC70A2-87BC-4898-BCF3-57F7B1DD5F10"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.6.7a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "3F13F583-F645-4DF0-A075-B4F19D71D128"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.6.8:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CB8DA556-ABF3-48D0-95B8-E57DBE1B5A09"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "119A964D-ABC8-424D-8097-85B832A833BD"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.1d:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5AF5214D-9257-498F-A3EB-C4EC18E2FEB2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E4BF9829-F80E-4837-A420-39B291C4E17B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.4c:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D07F9539-CFBE-46F7-9F5E-93A68169797D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.5:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F5AB80E7-0714-44ED-9671-12C877B36A1E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.9.5f:*:*:*:*:*:*:*",
+          "matchCriteriaId": "10182B94-6831-461E-B0FC-9476EAB6EBEF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.10.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DB6BD18B-B9BD-452F-986E-16A6668E46B6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.10.1e:*:*:*:*:*:*:*",
+          "matchCriteriaId": "ADED0D82-2A4D-4235-BFAC-5EE2D862B652"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.10.1g:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D6EF98FA-6DF9-4935-9639-143E08462BC4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.10.2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0A443E93-6C4B-4F86-BA7C-7C2A929E795A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.10.3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6ECEDD9D-6517-44BA-A95F-D1D5488C0E41"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.11.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E91F8704-6DAD-474A-84EA-04E4AF7BB9B1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.11.1a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "314C7763-A64D-4023-9F3F-9A821AE4151F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.11.1b:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5820D71D-FC93-45AA-BC58-A26A1A39C936"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.11.1c:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FC1C85DD-69CC-4AA8-B219-651D57FC3506"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.11.1s:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DB26AE0F-85D8-4EAB-B9BD-457DD81FF0FE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C98DED36-D4B5-48D6-964E-EEEE97936700"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1a:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CD98C9E8-3EA6-4160-970D-37C389576516"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1c:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C8BEFEDA-B01A-480B-B03D-7ED5D08E4B67"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1s:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9027A528-2588-4C06-810B-5BB313FE4323"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1t:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7745ED34-D59D-49CC-B174-96BCA03B3374"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:ios_xe:16.12.1w:*:*:*:*:*:*:*",
+          "matchCriteriaId": "19AF4CF3-6E79-4EA3-974D-CD451A192BA9"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-cipdos-hkfTZXEx",
+      "source": "psirt@cisco.com",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-cipdos-hkfTZXEx",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2021-21510",
+    "sourceIdentifier": "security_alert@emc.com",
+    "published": "2021-03-08T22:15:14.080",
+    "lastModified": "2026-06-17T03:35:41.970",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Dell iDRAC8 versions prior to 2.75.100.75 contain a host header injection vulnerability. A remote unauthenticated attacker may potentially exploit this vulnerability by injecting arbitrary \u2018Host\u2019 header values to poison a web-cache or trigger redirections."
+     },
+     {
+      "lang": "es",
+      "value": "Dell iDRAC8 versiones anteriores a 2.75.100.75, contienen una vulnerabilidad de inyecci\u00f3n de encabezado host.&#xa0;Un atacante remoto no autenticado podr\u00eda explotar esta vulnerabilidad inyectando valores de encabezado \"Host\" arbitrarios para envenenar una cach\u00e9 web o desencadenar redireccionamientos"
+     }
+    ],
+    "affected": [
+     {
+      "source": "security_alert@emc.com",
+      "affectedData": [
+       {
+        "vendor": "Dell",
+        "product": "Integrated Dell Remote Access Controller (iDRAC)",
+        "versions": [
+         {
+          "version": "unspecified",
+          "lessThan": "2.75.100.75",
+          "versionType": "custom",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV30": [
+      {
+       "source": "security_alert@emc.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:P/I:P/A:N",
+        "baseScore": 5.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 4.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": true
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "security_alert@emc.com",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     },
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-74"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac8_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.75.100.75",
+          "matchCriteriaId": "3F963701-3E8A-4282-9E99-303FD0A97081"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000183758/dsa-2021-041-dell-emc-idrac-8-security-update-for-a-host-header-injection-vulnerability",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000183758/dsa-2021-041-dell-emc-idrac-8-security-update-for-a-host-header-injection-vulnerability",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2022-31358",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2022-12-14T15:15:10.173",
+    "lastModified": "2026-07-09T01:17:30.147",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A reflected cross-site scripting (XSS) vulnerability in Proxmox Virtual Environment prior to v7.2-3 allows remote attackers to execute arbitrary web scripts or HTML via non-existent endpoints under path /api2/html/."
+     },
+     {
+      "lang": "es",
+      "value": "Una vulnerabilidad de cross site scripting (XSS) reflejado en Proxmox Virtual Environment anterior a v7.2-3 permite a atacantes remotos ejecutar scripts web o HTML de su elecci\u00f3n a trav\u00e9s de endpoints inexistentes en la ruta /api2/html/."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:H",
+        "baseScore": 9.0,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.3,
+       "impactScore": 6.0
+      },
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:H",
+        "baseScore": 9.0,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.3,
+       "impactScore": 6.0
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-04-22T16:07:01.765758Z",
+        "id": "CVE-2022-31358",
+        "options": [
+         {
+          "exploitation": "poc"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-79"
+       }
+      ]
+     },
+     {
+      "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-79"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:virtual_environment:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "7.2-3",
+          "matchCriteriaId": "9D4F9210-FC5E-4C51-AF03-B8015EA2D95D"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://git.proxmox.com/?p=pve-http-server.git;a=commitdiff;h=00661f1223b7c0afffa64e1d91f5e018b985f762",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "https://starlabs.sg/blog/2022/12-multiple-vulnerabilites-in-proxmox-ve--proxmox-mail-gateway/",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Exploit",
+       "Patch",
+       "Technical Description",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://www.proxmox.com/en/",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Product"
+      ]
+     },
+     {
+      "url": "https://git.proxmox.com/?p=pve-http-server.git%3Ba=commitdiff%3Bh=00661f1223b7c0afffa64e1d91f5e018b985f762",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "https://starlabs.sg/blog/2022/12-multiple-vulnerabilites-in-proxmox-ve--proxmox-mail-gateway/",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Exploit",
+       "Patch",
+       "Technical Description",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://www.proxmox.com/en/",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Product"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2022-34436",
+    "sourceIdentifier": "security_alert@emc.com",
+    "published": "2023-01-18T12:15:10.510",
+    "lastModified": "2026-06-17T04:50:21.237",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "\nDell iDRAC8 version 2.83.83.83 and prior contain an improper input validation vulnerability in Racadm when the firmware lock-down configuration is set. A remote high privileged attacker could exploit this vulnerability to bypass the firmware lock-down configuration and perform a firmware update.\n\n\n\n\n\n"
+     },
+     {
+      "lang": "es",
+      "value": "La versi\u00f3n 2.83.83.83 de Dell iDRAC8 y las anteriores contienen una vulnerabilidad de validaci\u00f3n de entrada incorrecta en Racadm cuando se establece la configuraci\u00f3n de bloqueo del firmware. Un atacante remoto con privilegios elevados podr\u00eda aprovechar esta vulnerabilidad para evitar la configuraci\u00f3n de bloqueo del firmware y realizar una actualizaci\u00f3n del firmware."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security_alert@emc.com",
+      "affectedData": [
+       {
+        "vendor": "Dell",
+        "product": "Integrated Dell Remote Access Controller 8",
+        "defaultStatus": "unaffected",
+        "versions": [
+         {
+          "version": "0",
+          "lessThanOrEqual": "2.83.83.83",
+          "versionType": "custom",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security_alert@emc.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:L/A:N",
+        "baseScore": 2.7,
+        "baseSeverity": "LOW",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "HIGH",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 1.2,
+       "impactScore": 1.4
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:H/A:N",
+        "baseScore": 4.9,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "HIGH",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 1.2,
+       "impactScore": 3.6
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-04-02T16:14:28.146190Z",
+        "id": "CVE-2022-34436",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "security_alert@emc.com",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     },
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:dell:idrac8_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.84.84.84",
+          "matchCriteriaId": "7A92817B-6C1E-4DA1-BBCB-1264BABD3699"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:dell:idrac8:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B0591F64-CBB4-440D-AB35-F8D5AC8A536B"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000205346/dsa-2022-265-dell-idrac8-and-dell-idrac9-security-update-for-a-racadm-vulnerability",
+      "source": "security_alert@emc.com",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://www.dell.com/support/kbdoc/en-us/000205346/dsa-2022-265-dell-idrac8-and-dell-idrac9-security-update-for-a-racadm-vulnerability",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2023-43320",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2023-09-27T23:15:12.113",
+    "lastModified": "2026-06-17T06:25:25.400",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "An issue in Proxmox Server Solutions GmbH Proxmox VE v.5.4 thru v.8.0, Proxmox Backup Server v.1.1 thru v.3.0, and Proxmox Mail Gateway v.7.1 thru v.8.0 allows a remote authenticated attacker to escalate privileges via bypassing the two-factor authentication component."
+     },
+     {
+      "lang": "es",
+      "value": "Un problema en Proxmox Server Solutions GmbH Proxmox VE v.5.4 hasta v.8.0, Proxmox Backup Server v.1.1 hasta v.3.0 y Proxmox Mail Gateway v.7.1 hasta v.8.0 permite a un atacante autenticado remoto escalar privilegios evitando el Componente de autenticaci\u00f3n de dos factores."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 8.8,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 5.9
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-02-06T16:26:21.447343Z",
+        "id": "CVE-2023-43320",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-noinfo"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:backup_server:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.1",
+          "versionEndIncluding": "3.0",
+          "matchCriteriaId": "026AA113-B499-4137-BB0E-18B1A1B80E63"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:proxmox_mail_gateway:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "7.1",
+          "versionEndIncluding": "8.0",
+          "matchCriteriaId": "3454EA4B-BC66-4F9F-A3EA-F81668740672"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:virtual_environment:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "5.4",
+          "versionEndIncluding": "8.0",
+          "matchCriteriaId": "B76EFF18-E949-4A2D-93E0-893ECAF4493C"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://packetstormsecurity.com/files/176967/Proxmox-VE-7.4-1-TOTP-Brute-Force.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "https://bugzilla.proxmox.com/show_bug.cgi?id=4579",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Issue Tracking",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://bugzilla.proxmox.com/show_bug.cgi?id=4584",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Issue Tracking",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/proxmox/proxmox-rs/commit/50b793db8d3421bbfe2bce060a486263f18a90cb",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Patch"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/176967/Proxmox-VE-7.4-1-TOTP-Brute-Force.html",
+      "source": "af854a3a-2127-422b-91ae-364da2661108"
+     },
+     {
+      "url": "https://bugzilla.proxmox.com/show_bug.cgi?id=4579",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Issue Tracking",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://bugzilla.proxmox.com/show_bug.cgi?id=4584",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Issue Tracking",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/proxmox/proxmox-rs/commit/50b793db8d3421bbfe2bce060a486263f18a90cb",
+      "source": "af854a3a-2127-422b-91ae-364da2661108",
+      "tags": [
+       "Patch"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2025-57538",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2025-09-09T17:16:10.373",
+    "lastModified": "2026-11-08T00:10:00.250",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A stored cross-site scripting (XSS) vulnerability in the HTTP Proxy field within the Datacenter configuration panel of Proxmox Virtual Environment (PVE) 8.4 allows an authenticated user to inject malicious input. The input is stored and executed in the context of other users' browsers when they view the affected configuration page. This can lead to arbitrary JavaScript execution."
+     },
+     {
+      "lang": "es",
+      "value": "Una vulnerabilidad de cross-site scripting (XSS) almacenada en el campo de Proxy HTTP dentro del panel de configuraci\u00f3n de Datacenter de Proxmox Virtual Environment (PVE) 8.4 permite a un usuario autenticado inyectar entrada maliciosa. La entrada se almacena y ejecuta en el contexto de los navegadores de otros usuarios cuando ven la p\u00e1gina de configuraci\u00f3n afectada. Esto puede llevar a la ejecuci\u00f3n arbitraria de JavaScript."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cve@mitre.org",
+      "affectedData": [
+       {
+        "vendor": "n/a",
+        "product": "n/a",
+        "versions": [
+         {
+          "version": "n/a",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 5.4,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.3,
+       "impactScore": 2.7
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-09-10T13:26:06.213636Z",
+        "id": "CVE-2025-57538",
+        "options": [
+         {
+          "exploitation": "poc"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-79"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:proxmox:virtual_environment:8.4:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7A4D382D-F04A-4D32-9A9C-20FD7F5E1713"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://forum.proxmox.com/threads/proxmox-virtual-environment-security-advisories.149331/page-2#post-792010",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Issue Tracking",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/khankishiyev-j/bug-bounty/blob/main/proxmox-xss",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://www.youtube.com/watch?v=mN-0Zia1LZw",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Broken Link"
+      ]
+     },
+     {
+      "url": "https://github.com/khankishiyev-j/bug-bounty/blob/main/proxmox-xss",
+      "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
