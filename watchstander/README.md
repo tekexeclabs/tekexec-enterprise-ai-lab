@@ -480,6 +480,40 @@ uv run --env-file .env python -m console.know.tickets --score ~/know-score.json 
   runs only report it. Two runs at the same moment could both create a ticket (the search and
   the create are not one atomic step); run one at a time.
 
+Version 0.11.0 adds **EVAL-01** (gate G-M2): a measurement of how accurately the two matchers
+decide whether a version is affected by an advisory: the Palo Alto range matcher
+(`console/know/feeds/panos_ranges.py`) and the NVD evaluator (`console/know/feeds/nvd_config.py`).
+The matchers themselves are unchanged. Dev only: `evals/` is not in the wheel. No network, no AI
+calls, standard library only.
+
+```sh
+uv run python -m evals.run_matching                                # print the numbers
+uv run python -m evals.run_matching --report-dir evals/reports     # also write the report
+```
+
+- **The cases:** `evals/datasets/matching.jsonl`, 60 hand-labeled cases (40 PAN-OS, 20 NVD:
+  8 IOS, 6 iDRAC8, 6 Proxmox VE; 30 affected, 30 not-affected), each with the published range
+  that proves its label and a link. The labels were frozen in a commit before the matchers ran
+  on them. A person checked 12 of the cases (20%) against the source pages, and all 12 were
+  right. The 9 cases that the sources do not settle are listed in `matching_left_out.md`.
+  The advisory items the cases use are copied from the public feeds into `evals/fixtures/`
+  (244 KB, NVD notice included).
+- **Scoring:** positive class = affected. Precision = correct affected answers / all affected
+  answers; recall = correct affected answers / all truly affected cases. An `unknown` answer for
+  an affected case counts as a miss; for a not-affected case it is counted but is not a false
+  alarm. PAN-OS `other-platform` counts as not-affected; a conditional answer counts as affected.
+  Thresholds (overall): precision >= 0.95, recall >= 0.90. Exit 0 pass, 1 below a threshold,
+  2 bad data. `tests/test_eval_matching.py` runs it in CI, so a matcher change that makes
+  matching worse fails the build.
+- **Result (2026-12-29, fact: from the run above):** PASS. Overall precision 1.000, recall
+  0.933 (TP 28, FP 0, FN 2, TN 27; 3 more unknowns on not-affected cases). PAN-OS 40/40 correct.
+  NVD precision 1.000, recall 0.800: all 5 non-correct NVD answers are `unknown` on IOS records
+  whose bounds are bare release numbers such as `15.0` or `15.1` (4 cases, `unparsed-bound`) or
+  in another train (1 case, `other-train`). Report:
+  [evals/reports/matching-2026-12-29.md](evals/reports/matching-2026-12-29.md).
+- **Limits:** 60 cases is a small set. The labels were drafted by AI and a person checked 12 of
+  them. NVD labels test our reading of NVD, not whether NVD is right.
+
 ```
 DEVICE        MODEL                           VERSION                         STATUS  LAST_SEEN
 ------------  ------------------------------  ------------------------------  ------  -----------------------
@@ -836,3 +870,6 @@ To roll back 0.10.0 (INT-01, laptop only): revert the PR and remove the three
 `WATCHSTANDER_SNOW_*` lines from `.env`. It adds no dependency, cache or state file. Tickets it
 created stay in ServiceNow: find them with the filter `correlation_display=Watchstander Know`
 and close them there by hand if they are not wanted.
+
+To roll back 0.11.0 (EVAL-01, dev only): revert the PR. It adds only `evals/`, one test file
+and docs; nothing ships in the wheel, and no dependency, cache or state file is added.
